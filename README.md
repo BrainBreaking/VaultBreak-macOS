@@ -46,9 +46,11 @@ security gates.
 
 ## Distribution
 
-Prebuilt binaries are published on [GitHub Releases](https://github.com/BrainBreaking/VaultBreak-macOS/releases/latest) when available. Until the first notarized asset is uploaded, build from source or follow [docs/signing-and-notarization.md](docs/signing-and-notarization.md) to produce a signed `.dmg`/`.zip`.
+**Mac App Store (1.0):** [VaultBreak on the Mac App Store](https://apps.apple.com/app/id6823775554?mt=12) — Apple ID `6823775554`, SKU `vaultbreak-mac`.
 
-The `vaultbreak` CLI opens this app when installed; if missing, it prints the releases URL above.
+Developer ID / notarized builds (for CLI Keychain sharing outside the sandbox) can still be published on [GitHub Releases](https://github.com/BrainBreaking/VaultBreak-macOS/releases/latest). Build from source or follow [docs/signing-and-notarization.md](docs/signing-and-notarization.md) for that path.
+
+The `vaultbreak` CLI opens this app when installed; if missing, it prints the App Store URL above.
 
 ## Run behavior
 
