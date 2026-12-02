@@ -1,6 +1,6 @@
 # Mac App Store checklist (VaultBreak)
 
-Status: **rejected; remediation in progress** — version 1.0 build 2 was rejected on 2026-10-27. Keep **Developer ID + notarization + GitHub Releases** for CLI Keychain sharing; MAS remains a separate sandboxed build. See [apple-review-remediation-2026-10-27.md](./apple-review-remediation-2026-10-27.md).
+Status: **approved / ready for distribution** — version **1.0** (Apple ID `6823775554`, SKU `vaultbreak-mac`). Public listing: https://apps.apple.com/app/id6823775554?mt=12. Keep **Developer ID + notarization + GitHub Releases** for CLI Keychain sharing; MAS remains a separate sandboxed build. Historical rejection notes: [apple-review-remediation-2026-10-27.md](./apple-review-remediation-2026-10-27.md).
 
 Bundle ID: `com.brainbreaking.vaultbreak`  
 Min OS: macOS 13+
