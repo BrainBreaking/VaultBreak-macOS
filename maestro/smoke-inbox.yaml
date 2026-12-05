@@ -2,7 +2,20 @@ appId: com.brainbreaking.vaultbreak.ios
 ---
 # Extends smoke-launch: opens first handoff detail when a row exists.
 # Skip manually if inbox is empty (no handoffs).
-- launchApp
+- launchApp:
+    arguments:
+      VAULTBREAK_MAESTRO_UNLOCK: "1"
+- runFlow:
+    when:
+      visible:
+        id: secrets.locked
+    commands:
+      - tapOn:
+          id: secrets.unlock
+      - extendedWaitUntil:
+          visible:
+            id: secrets.list
+          timeout: 15000
 - tapOn:
     id: tab.inbox
 - assertVisible:
