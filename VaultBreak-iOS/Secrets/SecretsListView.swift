@@ -4,6 +4,7 @@ struct SecretsListView: View {
     @ObservedObject var lockState: VaultLockState
     @StateObject private var viewModel: SecretsViewModel
     @State private var showCreate = false
+    @State private var showBlankHandoff = false
     @State private var handoffSecret: SecretMetadata?
 
     init(sessionModel: AppSessionModel, lockState: VaultLockState) {
@@ -28,18 +29,31 @@ struct SecretsListView: View {
             .navigationTitle("Secrets")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showCreate = true
+                    Menu {
+                        Button {
+                            showCreate = true
+                        } label: {
+                            Label("New secret", systemImage: "key.fill")
+                        }
+                        Button {
+                            showBlankHandoff = true
+                        } label: {
+                            Label("New handoff", systemImage: "paperplane.fill")
+                        }
                     } label: {
                         Image(systemName: "plus")
                     }
                     .disabled(lockState.isLocked)
                     .tint(BrainBreakingTheme.accent)
+                    .accessibilityLabel("Add")
                 }
             }
             .searchable(text: $viewModel.searchText, prompt: "Search secrets")
             .sheet(isPresented: $showCreate) {
                 CreateSecretSheet(viewModel: viewModel)
+            }
+            .sheet(isPresented: $showBlankHandoff) {
+                CreateHandoffSheet(viewModel: viewModel, secret: nil)
             }
             .sheet(item: $handoffSecret) { secret in
                 CreateHandoffSheet(viewModel: viewModel, secret: secret)
@@ -165,20 +179,48 @@ private struct CreateSecretSheet: View {
 
 private struct CreateHandoffSheet: View {
     @ObservedObject var viewModel: SecretsViewModel
-    let secret: SecretMetadata
+    let secret: SecretMetadata?
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
+    @State private var blankSecret = ""
     @State private var recipientEmail = ""
     @State private var oneTime = true
+    @State private var expiresInHours = 24
+
+    private var isBlankMode: Bool { secret == nil }
+
+    private var canCreate: Bool {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty, !viewModel.isCreatingHandoff else { return false }
+        if isBlankMode {
+            return !blankSecret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        return secret != nil
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField("Title", text: $title)
+                if isBlankMode {
+                    Section {
+                        SecureField("Secret value", text: $blankSecret)
+                    } header: {
+                        Text("Secret value")
+                    } footer: {
+                        Text("Shared once — not saved to your vault.")
+                            .foregroundStyle(BrainBreakingTheme.muted)
+                    }
+                } else if let secret {
+                    Section("Stored secret") {
+                        LabeledContent("Secret", value: secret.name)
+                    }
+                }
                 TextField("Recipient email (optional)", text: $recipientEmail)
                     .textInputAutocapitalization(.never)
                     .keyboardType(.emailAddress)
                 Toggle("One-time", isOn: $oneTime)
+                Stepper("Expires in \(expiresInHours) hours", value: $expiresInHours, in: 1 ... 168)
                 if let badge = viewModel.lastHandoffDeliveryBadge {
                     Text(badge).foregroundStyle(BrainBreakingTheme.muted)
                 }
@@ -191,7 +233,7 @@ private struct CreateHandoffSheet: View {
                     Text(handoffError).foregroundStyle(BrainBreakingTheme.accent)
                 }
             }
-            .navigationTitle("Handoff")
+            .navigationTitle("New handoff")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") {
@@ -201,21 +243,35 @@ private struct CreateHandoffSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") {
-                        Task {
-                            _ = await viewModel.createHandoff(
-                                title: title.isEmpty ? secret.name : title,
-                                secretID: secret.id,
-                                recipientEmail: recipientEmail,
-                                oneTime: oneTime
-                            )
-                        }
+                        Task { await submitCreate() }
                     }
-                    .disabled(viewModel.isCreatingHandoff)
+                    .disabled(!canCreate)
                 }
             }
             .onAppear {
-                if title.isEmpty { title = secret.name }
+                if title.isEmpty, let secret {
+                    title = secret.name
+                }
             }
         }
+    }
+
+    private func submitCreate() async {
+        let resolvedTitle: String = {
+            let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+            return secret?.name ?? "Handoff"
+        }()
+        let expiresAt = Calendar.current.date(byAdding: .hour, value: expiresInHours, to: Date())
+        let source: HandoffCreateSource = isBlankMode ? .blank : .secret
+        _ = await viewModel.createHandoff(
+            title: resolvedTitle,
+            source: source,
+            secretID: secret?.id,
+            blankSecret: blankSecret,
+            recipientEmail: recipientEmail,
+            oneTime: oneTime,
+            expiresAt: expiresAt
+        )
     }
 }

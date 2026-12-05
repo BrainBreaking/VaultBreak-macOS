@@ -5,6 +5,8 @@ struct PopoverView: View {
     @ObservedObject var lockState: VaultLockState
     @ObservedObject var handoffModel: HandoffAttentionModel
     let onOpenVault: () -> Void
+    var onNewHandoff: (() -> Void)?
+    var onCreateHandoffFromSecret: ((String) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -40,6 +42,12 @@ struct PopoverView: View {
                         handoffModel.openHandoffsInBrowser()
                     }
                 }
+            }
+            if !lockState.isLocked, onNewHandoff != nil {
+                Button("New handoff…") {
+                    onNewHandoff?()
+                }
+                .font(.subheadline)
             }
             if let error = handoffModel.lastError {
                 Text(error)
@@ -172,6 +180,13 @@ struct PopoverView: View {
                         ? "Secret copied"
                         : "Copy \(item.name)"
                 )
+            }
+            .contextMenu {
+                if let onCreateHandoffFromSecret {
+                    Button("Create handoff…") {
+                        onCreateHandoffFromSecret(item.id)
+                    }
+                }
             }
         }
         .listStyle(.plain)

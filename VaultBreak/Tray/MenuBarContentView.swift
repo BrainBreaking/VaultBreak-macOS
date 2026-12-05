@@ -7,6 +7,10 @@ struct MenuBarContentView: View {
     @ObservedObject var handoffModel: HandoffAttentionModel
     @ObservedObject var pushModel: MacPushRegistrationModel
     @StateObject private var popoverViewModel: PopoverSecretsViewModel
+    @StateObject private var handoffsCreateViewModel: ConsoleHandoffsViewModel
+    @State private var showingCreateHandoff = false
+    @State private var createSheetInitialMode: SheetSourceMode = .blank
+    @State private var createSheetInitialSecretID = ""
     @State private var popoverVisible = false
     @State private var appIsActive = NSApplication.shared.isActive
     @State private var loginItemEnabled = LoginItemService.isEnabled
@@ -26,6 +30,11 @@ struct MenuBarContentView: View {
         self.handoffModel = handoffModel
         self.pushModel = pushModel
         _popoverViewModel = StateObject(wrappedValue: PopoverSecretsViewModel(sessionModel: model))
+        _handoffsCreateViewModel = StateObject(
+            wrappedValue: ConsoleHandoffsViewModel {
+                try? model.makeAPIClient()
+            }
+        )
     }
 
     var body: some View {
@@ -76,6 +85,16 @@ struct MenuBarContentView: View {
                     handoffModel: handoffModel,
                     onOpenVault: {
                         MiniConsolePresenter.open(sessionModel: model, lockState: lockState)
+                    },
+                    onNewHandoff: {
+                        createSheetInitialMode = .blank
+                        createSheetInitialSecretID = ""
+                        showingCreateHandoff = true
+                    },
+                    onCreateHandoffFromSecret: { secretID in
+                        createSheetInitialMode = .secret
+                        createSheetInitialSecretID = secretID
+                        showingCreateHandoff = true
                     }
                 )
                 if case .failed(let message) = deleteAccount.state {
@@ -228,8 +247,22 @@ struct MenuBarContentView: View {
             } else {
                 lockState.lock()
                 popoverViewModel.clearLoadedSecrets()
+                showingCreateHandoff = false
             }
             updateHandoffPolling()
+        }
+        .sheet(isPresented: $showingCreateHandoff) {
+            CreateHandoffSheet(
+                viewModel: handoffsCreateViewModel,
+                secrets: popoverViewModel.secrets,
+                isPresented: $showingCreateHandoff,
+                initialMode: createSheetInitialMode,
+                initialSecretID: createSheetInitialSecretID
+            )
+        }
+        .onChange(of: handoffsCreateViewModel.lastCreatedRetrieveURL) { url in
+            guard url != nil else { return }
+            Task { await handoffModel.refresh() }
         }
     }
 
