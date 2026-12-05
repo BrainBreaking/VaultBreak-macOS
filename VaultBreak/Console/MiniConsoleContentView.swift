@@ -3,20 +3,37 @@ import SwiftUI
 struct MiniConsoleContentView: View {
     @ObservedObject var sessionModel: AppSessionModel
     @ObservedObject var lockState: VaultLockState
+    @ObservedObject var navigation: ConsoleNavigationModel
     @ObservedObject var secretsViewModel: ConsoleSecretsViewModel
     @ObservedObject var handoffsViewModel: ConsoleHandoffsViewModel
+    @ObservedObject var inboxViewModel: ConsoleInboxViewModel
 
     var body: some View {
         VStack(spacing: 0) {
-            TabView {
+            TabView(selection: $navigation.selectedTab) {
                 SecretsListView(viewModel: secretsViewModel, lockState: lockState)
                     .tabItem {
                         Label("Secrets", systemImage: "key")
                     }
-                HandoffsListView(viewModel: handoffsViewModel, lockState: lockState)
-                    .tabItem {
-                        Label("Handoffs", systemImage: "arrow.left.arrow.right")
-                    }
+                    .tag(ConsoleNavigationModel.Tab.secrets)
+                HandoffsListView(
+                    viewModel: handoffsViewModel,
+                    lockState: lockState,
+                    secretsViewModel: secretsViewModel
+                )
+                .tabItem {
+                    Label("Handoffs", systemImage: "arrow.left.arrow.right")
+                }
+                .tag(ConsoleNavigationModel.Tab.handoffs)
+                InboxListView(
+                    viewModel: inboxViewModel,
+                    lockState: lockState,
+                    navigation: navigation
+                )
+                .tabItem {
+                    Label("Inbox", systemImage: "tray")
+                }
+                .tag(ConsoleNavigationModel.Tab.inbox)
             }
             statusStrip
         }

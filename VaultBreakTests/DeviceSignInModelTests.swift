@@ -242,6 +242,37 @@ final class DeviceSignInModelTests: XCTestCase {
         if case .failed = sut.state {} else { XCTFail("expected failure") }
     }
 
+    func testHTTPLoopbackVerificationURLStartsSessionInDebug() async {
+        let authenticator = WebAuthenticationStarterStub()
+        let sut = DeviceSignInModel(
+            requestCode: {
+                DeviceCodeResponse(
+                    deviceCode: "dev",
+                    userCode: "ABCD-1234",
+                    verificationUri: "http://127.0.0.1:3000/device/approve",
+                    verificationUriComplete: "http://127.0.0.1:3000/device/approve?code=ABCD-1234",
+                    interval: 1,
+                    expiresIn: 60
+                )
+            },
+            poll: { _ in DeviceTokenResponse(accessToken: "tok", tokenType: "Bearer") },
+            authenticator: authenticator
+        )
+        sut.start { _ in }
+        await sut.waitUntilFinished()
+
+        #if DEBUG
+        XCTAssertEqual(
+            authenticator.startedURLs.first?.absoluteString,
+            "http://127.0.0.1:3000/device/approve?code=ABCD-1234"
+        )
+        XCTAssertEqual(sut.state, .idle)
+        #else
+        XCTAssertTrue(authenticator.startedURLs.isEmpty)
+        if case .failed = sut.state {} else { XCTFail("expected failure outside DEBUG") }
+        #endif
+    }
+
     func testInvalidVerificationURLFailsWithoutPollingOrStartingSession() async {
         let authenticator = WebAuthenticationStarterStub()
         final class PollRecorder: @unchecked Sendable { var count = 0 }

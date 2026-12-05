@@ -140,6 +140,16 @@ private final class MockHandoffsAPIClient: HandoffsAPIClient, @unchecked Sendabl
     func revokeHandoff(id: String) async throws -> Handoff {
         try revokeResult.get()
     }
+
+    func createHandoff(
+        title: String,
+        secretID: String,
+        expiresAt: Date?,
+        oneTime: Bool,
+        recipientEmail: String?
+    ) async throws -> CreateHandoffResult {
+        throw APIClientError.invalidHandoffID
+    }
 }
 
 private final class MockHandoffPollingCancellable: HandoffPollingCancellable, @unchecked Sendable {

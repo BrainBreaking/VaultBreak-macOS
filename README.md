@@ -1,15 +1,15 @@
-# VaultBreak (macOS)
+# VaultBreak (macOS + iOS)
 
-Menu bar companion for [VaultBreak](https://github.com/BrainBreaking/VaultBreak). Handles OAuth callbacks via the `vaultbreak://` URL scheme and (in later tasks) keychain-backed session state shared with the `vaultbreak` CLI.
+Menu bar companion (macOS) and free iPhone companion for [VaultBreak](https://github.com/BrainBreaking/VaultBreak). Shared session/API code lives in `Packages/VaultBreakKit`. Handles OAuth / device-auth callbacks via the `vaultbreak://` URL scheme and keychain-backed session state (CLI shared on Mac).
 
 ## Requirements
 
-- macOS 13 or later
-- Xcode 15+ (Swift 5.9)
+- macOS 13+ for the menu bar app; iOS 17+ for the iPhone target
+- Xcode 15+ (Swift 5.9+)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) to regenerate the project from `project.yml`
-- `vaultbreak` CLI installed and signed in (`vaultbreak login`)
+- `vaultbreak` CLI installed and signed in on Mac (`vaultbreak login`)
 
-## Open and build
+## Open and build (macOS)
 
 ```bash
 cd /path/to/VaultBreak-macOS
@@ -22,8 +22,35 @@ In Xcode: select the **VaultBreak** scheme, **My Mac**, then **Product → Run**
 Or from the command line:
 
 ```bash
-xcodebuild -scheme VaultBreak -destination 'platform=macOS' build
+make build
+# or:
+xcodebuild -scheme VaultBreak -destination 'platform=macOS,arch=arm64' build
 ```
+
+## iOS companion + TestFlight
+
+The **VaultBreakiOS** scheme builds the free iPhone app (`com.brainbreaking.vaultbreak.ios`, display name VaultBreak). It uses the same VaultBreakKit package as Mac: device auth with `client: ios`, secrets, handoffs (app/link delivery badge + ShareLink), inbox import, Face ID lock, 30s clipboard clear, and APNs registration.
+
+```bash
+make generate
+make build-ios          # generic iOS Simulator SDK build
+make test-ios           # needs a concrete simulator (default: iPhone 17 UUID in Makefile)
+```
+
+In Xcode: scheme **VaultBreakiOS**, pick a simulator or a physical device, then Run.
+
+### TestFlight checklist
+
+1. Apple Developer: App ID `com.brainbreaking.vaultbreak.ios` with Push Notifications; enable App Groups / Keychain only if you later share with Mac (v1 uses iOS-only keychain group).
+2. Create an App Store Connect iOS app record (SKU e.g. `vaultbreak-ios`) and attach the bundle ID.
+3. In Xcode, set a distribution team on **VaultBreakiOS**. **Debug** uses `VaultBreakiOS.entitlements` (`aps-environment=development`); **Release** / Archive uses `VaultBreakiOSRelease.entitlements` (`production`) via `project.yml`.
+4. Archive: Product → Archive → Distribute App → App Store Connect → Upload.
+5. In App Store Connect → TestFlight, add internal testers; wait for processing; install via TestFlight.
+6. Smoke: sign in (device code), create secret, create handoff to a member email (expect “Delivered in app”), open Inbox / Import on the recipient device, enable notifications, lock/unlock with Face ID.
+
+Push delivers when Vercel has `APNS_KEY_P8` / `APNS_KEY_ID` / `APNS_TEAM_ID` (and usually `APNS_PRODUCTION=true` for TestFlight). See VaultBreak `docs/deploy.md`.
+
+Universal Links (`applinks:vault.brainbreaking.com` for `/h/*`) open the app Inbox when signed in. AASA is served from the VaultBreak Next app at `/.well-known/apple-app-site-association` after that deploy. App Privacy nutrition-label guidance: `docs/ios-app-store-privacy.md`.
 
 ## App Store preflight
 

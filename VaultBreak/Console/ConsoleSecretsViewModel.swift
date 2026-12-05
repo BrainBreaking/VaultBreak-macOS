@@ -3,15 +3,30 @@ import Foundation
 @MainActor
 final class ConsoleSecretsViewModel: ObservableObject {
     @Published private(set) var secrets: [SecretMetadata] = []
+    @Published var searchText: String = ""
     @Published private(set) var loadError: String?
     @Published private(set) var isLoading = false
     @Published var actionError: String?
+    @Published private(set) var copyError: String?
+    @Published private(set) var copiedSecretID: String?
     @Published var isSaving = false
 
     private let clientFactory: () -> SecretsAPIClient?
+    private let clipboard: ClipboardClearService
+    private var copiedIndicatorTask: Task<Void, Never>?
 
-    init(clientFactory: @escaping () -> SecretsAPIClient?) {
+    var filteredSecrets: [SecretMetadata] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return secrets }
+        return secrets.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
+
+    init(
+        clientFactory: @escaping () -> SecretsAPIClient?,
+        clipboard: ClipboardClearService = ClipboardClearService()
+    ) {
         self.clientFactory = clientFactory
+        self.clipboard = clipboard
     }
 
     func loadSecrets() async {
@@ -96,6 +111,32 @@ final class ConsoleSecretsViewModel: ObservableObject {
         } catch {
             actionError = error.localizedDescription
             return false
+        }
+    }
+
+    func copySecret(id: String) async {
+        copyError = nil
+        copiedIndicatorTask?.cancel()
+
+        guard let client = clientFactory() else {
+            copyError = "Not signed in"
+            return
+        }
+
+        do {
+            let secret = try await client.getSecret(id: id)
+            clipboard.copyWithTimedClear(secret.value)
+            copiedSecretID = id
+            copiedIndicatorTask = Task {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                if !Task.isCancelled, copiedSecretID == id {
+                    copiedSecretID = nil
+                }
+            }
+        } catch APIClientError.unauthorized {
+            copyError = "Session expired — sign in again"
+        } catch {
+            copyError = "Copy failed"
         }
     }
 }

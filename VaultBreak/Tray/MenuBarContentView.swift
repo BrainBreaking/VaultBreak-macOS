@@ -5,6 +5,7 @@ struct MenuBarContentView: View {
     @ObservedObject var model: AppSessionModel
     @ObservedObject var lockState: VaultLockState
     @ObservedObject var handoffModel: HandoffAttentionModel
+    @ObservedObject var pushModel: MacPushRegistrationModel
     @StateObject private var popoverViewModel: PopoverSecretsViewModel
     @State private var popoverVisible = false
     @State private var appIsActive = NSApplication.shared.isActive
@@ -14,10 +15,16 @@ struct MenuBarContentView: View {
     @StateObject private var signIn = DeviceSignInModel()
     @StateObject private var deleteAccount = DeleteAccountModel()
 
-    init(model: AppSessionModel, lockState: VaultLockState, handoffModel: HandoffAttentionModel) {
+    init(
+        model: AppSessionModel,
+        lockState: VaultLockState,
+        handoffModel: HandoffAttentionModel,
+        pushModel: MacPushRegistrationModel
+    ) {
         self.model = model
         self.lockState = lockState
         self.handoffModel = handoffModel
+        self.pushModel = pushModel
         _popoverViewModel = StateObject(wrappedValue: PopoverSecretsViewModel(sessionModel: model))
     }
 
@@ -91,7 +98,10 @@ struct MenuBarContentView: View {
                                 .foregroundStyle(.red)
                         }
                         Button("Sign in…") {
-                            signIn.start { try model.applySession($0) }
+                            signIn.start {
+                                try model.applySession($0)
+                                pushModel.requestAndRegister()
+                            }
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(BrainBreakingTheme.sand)
@@ -213,7 +223,9 @@ struct MenuBarContentView: View {
             updateHandoffPolling()
         }
         .onChange(of: model.isSignedIn) { signedIn in
-            if !signedIn {
+            if signedIn {
+                pushModel.requestAndRegister()
+            } else {
                 lockState.lock()
                 popoverViewModel.clearLoadedSecrets()
             }
