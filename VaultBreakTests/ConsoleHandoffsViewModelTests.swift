@@ -41,10 +41,14 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
 
     func createHandoff(
         title: String,
-        secretID: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        secret: String?,
+        entries: [[String: String]]?,
         expiresAt: Date?,
         oneTime: Bool,
-        recipientEmail: String?
+        recipientEmail: String?,
+        message: String?
     ) async throws -> CreateHandoffResult {
         createCallCount += 1
         lastCreateTitle = title

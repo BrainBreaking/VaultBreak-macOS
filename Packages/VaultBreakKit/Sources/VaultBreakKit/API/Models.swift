@@ -140,6 +140,12 @@ public struct WhoAmI: Codable, Equatable, Sendable {
     }
 }
 
+/// How a handoff payload is sourced when created via `POST /api/v1/handoffs`.
+public enum HandoffCreateSource: String, Sendable {
+    case blank
+    case secret
+}
+
 /// Result of creating a handoff (metadata + optional one-time retrieve URL).
 public struct CreateHandoffResult: Equatable, Sendable {
     public let handoff: Handoff
