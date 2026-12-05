@@ -1,10 +1,10 @@
 import Foundation
 
-struct APICredentials: Sendable {
-    let baseURL: URL
-    let token: String
+public struct APICredentials: Sendable {
+    public let baseURL: URL
+    public let token: String
 
-    init(session: Session) throws {
+    public init(session: Session) throws {
         let trimmed = session.apiUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: trimmed), url.scheme != nil, url.host != nil else {
             throw APIClientError.invalidBaseURL
@@ -15,12 +15,12 @@ struct APICredentials: Sendable {
 }
 
 /// HTTP client for VaultBreak secret endpoints.
-struct APIClient: Sendable {
-    let credentials: APICredentials
-    let urlSession: URLSession
-    let onUnauthorized: (@Sendable () -> Void)?
+public struct APIClient: Sendable {
+    public let credentials: APICredentials
+    public let urlSession: URLSession
+    public let onUnauthorized: (@Sendable () -> Void)?
 
-    init(
+    public init(
         session: Session,
         urlSession: URLSession = .shared,
         onUnauthorized: (@Sendable () -> Void)? = nil
@@ -30,7 +30,7 @@ struct APIClient: Sendable {
         self.onUnauthorized = onUnauthorized
     }
 
-    init(
+    public init(
         credentials: APICredentials,
         urlSession: URLSession,
         onUnauthorized: (@Sendable () -> Void)? = nil
@@ -40,7 +40,7 @@ struct APIClient: Sendable {
         self.onUnauthorized = onUnauthorized
     }
 
-    func listSecrets() async throws -> [SecretMetadata] {
+    public func listSecrets() async throws -> [SecretMetadata] {
         let data = try await performGET(path: "/api/v1/secrets")
         let decoder = Self.makeJSONDecoder()
         do {
@@ -51,7 +51,7 @@ struct APIClient: Sendable {
         }
     }
 
-    func getSecret(id: String) async throws -> SecretWithValue {
+    public func getSecret(id: String) async throws -> SecretWithValue {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw APIClientError.invalidSecretID
@@ -67,7 +67,7 @@ struct APIClient: Sendable {
         }
     }
 
-    func createSecret(name: String, value: String) async throws -> SecretMetadata {
+    public func createSecret(name: String, value: String) async throws -> SecretMetadata {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
             throw APIClientError.httpError(statusCode: -1, message: "name required")
@@ -77,7 +77,7 @@ struct APIClient: Sendable {
         return try Self.decodeSecretEnvelope(from: data)
     }
 
-    func updateSecret(id: String, value: String) async throws -> SecretMetadata {
+    public func updateSecret(id: String, value: String) async throws -> SecretMetadata {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw APIClientError.invalidSecretID
@@ -88,7 +88,7 @@ struct APIClient: Sendable {
         return try Self.decodeSecretEnvelope(from: data)
     }
 
-    func deleteSecret(id: String) async throws {
+    public func deleteSecret(id: String) async throws {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw APIClientError.invalidSecretID
@@ -99,7 +99,7 @@ struct APIClient: Sendable {
 
     /// Creates a short-lived, single-use web deletion flow bound to the
     /// bearer-token member. The bearer token is never placed in the URL.
-    func accountDeletionAuthorizationURL() async throws -> URL {
+    public func accountDeletionAuthorizationURL() async throws -> URL {
         let data = try await performPOST(
             path: "/api/v1/account/deletion-authorization",
             body: Data("{}".utf8)
@@ -116,7 +116,7 @@ struct APIClient: Sendable {
         return url
     }
 
-    func listHandoffs() async throws -> [Handoff] {
+    public func listHandoffs() async throws -> [Handoff] {
         let data = try await performGET(path: "/api/v1/handoffs")
         let decoder = Self.makeJSONDecoder()
         do {
@@ -127,7 +127,7 @@ struct APIClient: Sendable {
         }
     }
 
-    func revokeHandoff(id: String) async throws -> Handoff {
+    public func revokeHandoff(id: String) async throws -> Handoff {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw APIClientError.invalidHandoffID
@@ -142,6 +142,139 @@ struct APIClient: Sendable {
         } catch {
             throw APIClientError.decodingFailed
         }
+    }
+
+    /// Creates a handoff from a stored secret (`secretId`) and optional recipient email.
+    public func createHandoff(
+        title: String,
+        secretID: String,
+        expiresAt: Date?,
+        oneTime: Bool,
+        recipientEmail: String?
+    ) async throws -> CreateHandoffResult {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedSecretId = secretID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty else {
+            throw APIClientError.httpError(statusCode: -1, message: "title required")
+        }
+        guard !trimmedSecretId.isEmpty else {
+            throw APIClientError.invalidSecretID
+        }
+        var payload: [String: Any] = [
+            "title": trimmedTitle,
+            "secretId": trimmedSecretId,
+            "oneTime": oneTime,
+        ]
+        if let expiresAt {
+            payload["expiresAt"] = ISO8601DateFormatter().string(from: expiresAt)
+        } else {
+            payload["ttlHours"] = 24
+        }
+        if let recipientEmail {
+            let email = recipientEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !email.isEmpty {
+                payload["recipientEmail"] = email
+            }
+        }
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        let data = try await performPOST(path: "/api/v1/handoffs", body: body)
+        let decoder = Self.makeJSONDecoder()
+        do {
+            let response = try decoder.decode(CreateHandoffResponse.self, from: data)
+            let url = response.retrieveUrl.flatMap(URL.init(string:))
+            return CreateHandoffResult(
+                handoff: response.handoff,
+                retrieveToken: response.retrieveToken,
+                retrieveURL: url,
+                delivery: response.delivery,
+                recipientMatched: response.recipientMatched,
+                emailSent: response.email?.sent,
+                emailReason: response.email?.reason
+            )
+        } catch {
+            throw APIClientError.decodingFailed
+        }
+    }
+
+    public func listInboxHandoffs() async throws -> [InboxHandoff] {
+        let data = try await performGET(path: "/api/v1/inbox/handoffs")
+        let decoder = Self.makeJSONDecoder()
+        do {
+            let response = try decoder.decode(ListInboxResponse.self, from: data)
+            return response.handoffs
+        } catch {
+            throw APIClientError.decodingFailed
+        }
+    }
+
+    @discardableResult
+    public func importInboxHandoff(id: String) async throws -> SecretMetadata {
+        let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            throw APIClientError.invalidHandoffID
+        }
+        let path = "/api/v1/inbox/handoffs/\(Self.pathEscaped(trimmed))/import"
+        let data = try await performPOST(path: path, body: Data("{}".utf8))
+        let decoder = Self.makeJSONDecoder()
+        do {
+            let response = try decoder.decode(ImportHandoffResponse.self, from: data)
+            return response.secret
+        } catch {
+            throw APIClientError.decodingFailed
+        }
+    }
+
+    @discardableResult
+    public func importInboxHandoffByToken(retrieveToken: String, name: String? = nil) async throws -> SecretMetadata {
+        let trimmed = retrieveToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            throw APIClientError.invalidHandoffID
+        }
+        var payload: [String: Any] = ["retrieveToken": trimmed]
+        if let name, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            payload["name"] = name
+        }
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        let data = try await performPOST(path: "/api/v1/inbox/handoffs/import-by-token", body: body)
+        let decoder = Self.makeJSONDecoder()
+        do {
+            let response = try decoder.decode(ImportHandoffResponse.self, from: data)
+            return response.secret
+        } catch {
+            throw APIClientError.decodingFailed
+        }
+    }
+
+    public func whoAmI() async throws -> WhoAmI {
+        let data = try await performGET(path: "/api/v1/whoami")
+        let decoder = Self.makeJSONDecoder()
+        do {
+            return try decoder.decode(WhoAmI.self, from: data)
+        } catch {
+            throw APIClientError.decodingFailed
+        }
+    }
+
+    /// Registers an APNs device token (`POST /api/v1/devices/apns`).
+    public func registerApnsDevice(token: String, platform: String = "ios") async throws {
+        let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            throw APIClientError.httpError(statusCode: -1, message: "token required")
+        }
+        let payload: [String: Any] = ["token": trimmed, "platform": platform]
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        _ = try await performPOST(path: "/api/v1/devices/apns", body: body)
+    }
+
+    /// Unregisters an APNs device token on sign-out.
+    public func unregisterApnsDevice(token: String, platform: String = "ios") async throws {
+        let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            throw APIClientError.httpError(statusCode: -1, message: "token required")
+        }
+        let payload: [String: Any] = ["token": trimmed, "platform": platform]
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        try await performDELETE(path: "/api/v1/devices/apns", body: body)
     }
 
     // MARK: - Private
@@ -167,6 +300,28 @@ struct APIClient: Sendable {
         let handoff: Handoff
     }
 
+    private struct CreateHandoffResponse: Decodable {
+        struct EmailInfo: Decodable {
+            let sent: Bool?
+            let reason: String?
+        }
+
+        let handoff: Handoff
+        let retrieveToken: String?
+        let retrieveUrl: String?
+        let delivery: String?
+        let recipientMatched: Bool?
+        let email: EmailInfo?
+    }
+
+    private struct ListInboxResponse: Decodable {
+        let handoffs: [InboxHandoff]
+    }
+
+    private struct ImportHandoffResponse: Decodable {
+        let secret: SecretMetadata
+    }
+
     private func performGET(path: String) async throws -> Data {
         try await performRequest(method: "GET", path: path, body: nil)
     }
@@ -179,8 +334,8 @@ struct APIClient: Sendable {
         try await performRequest(method: "PUT", path: path, body: body)
     }
 
-    private func performDELETE(path: String) async throws {
-        _ = try await performRequest(method: "DELETE", path: path, body: nil, allowEmptyBody: true)
+    private func performDELETE(path: String, body: Data? = nil) async throws {
+        _ = try await performRequest(method: "DELETE", path: path, body: body, allowEmptyBody: true)
     }
 
     private static func decodeSecretEnvelope(from data: Data) throws -> SecretMetadata {

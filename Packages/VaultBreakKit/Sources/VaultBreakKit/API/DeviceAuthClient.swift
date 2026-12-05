@@ -1,14 +1,17 @@
 import Foundation
 
 /// OAuth 2.0 device authorization client (mirrors the CLI `DeviceFlow`).
-struct DeviceAuthClient: Sendable {
-    let baseURL: URL
+public struct DeviceAuthClient: Sendable {
+    public let baseURL: URL
+    /// Device-code client id: `"macos"` or `"ios"`.
+    public let client: String
     private let urlSession: URLSession
     private let sleep: @Sendable (TimeInterval) async throws -> Void
     private let now: @Sendable () -> Date
 
-    init(
+    public init(
         baseURL: URL = VaultBreakWeb.baseURL,
+        client: String = "macos",
         urlSession: URLSession = .shared,
         sleep: @escaping @Sendable (TimeInterval) async throws -> Void = {
             try await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000))
@@ -16,18 +19,19 @@ struct DeviceAuthClient: Sendable {
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.baseURL = baseURL
+        self.client = client
         self.urlSession = urlSession
         self.sleep = sleep
         self.now = now
     }
 
-    func requestDeviceCode() async throws -> DeviceCodeResponse {
-        let body = try JSONEncoder().encode(["client": "macos"])
+    public func requestDeviceCode() async throws -> DeviceCodeResponse {
+        let body = try JSONEncoder().encode(["client": client])
         let request = makeRequest(path: "/api/v1/device/code", body: body)
         return try await perform(request, as: DeviceCodeResponse.self)
     }
 
-    func requestToken(deviceCode: String) async throws -> DeviceTokenResponse {
+    public func requestToken(deviceCode: String) async throws -> DeviceTokenResponse {
         let body = try JSONEncoder().encode(["deviceCode": deviceCode])
         let request = makeRequest(path: "/api/v1/device/token", body: body)
         return try await perform(request, as: DeviceTokenResponse.self)
@@ -35,7 +39,7 @@ struct DeviceAuthClient: Sendable {
 
     /// Polls until approved, denied, or expired. Sleeps `interval` before each poll;
     /// `slow_down` adds 5s to the interval.
-    func pollForToken(code: DeviceCodeResponse) async throws -> DeviceTokenResponse {
+    public func pollForToken(code: DeviceCodeResponse) async throws -> DeviceTokenResponse {
         var interval = code.interval > 0 ? code.interval : 5
         let deadline = now().addingTimeInterval(TimeInterval(code.expiresIn))
         while true {

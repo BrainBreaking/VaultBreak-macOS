@@ -3,7 +3,7 @@ import LocalAuthentication
 import Security
 
 /// Reads/writes the session JSON blob shared with `vaultbreak-cli` (go-keyring: service + account).
-protocol KeychainSessionDataSource: Sendable {
+public protocol KeychainSessionDataSource: Sendable {
     func loadSessionData() -> Data?
     @discardableResult
     func saveSessionData(_ data: Data) -> OSStatus
@@ -13,11 +13,16 @@ protocol KeychainSessionDataSource: Sendable {
 
 /// Sandboxed Keychain implementation used by the Mac App Store build. It never
 /// launches `/usr/bin/security`, which is unavailable inside App Sandbox.
-struct SecItemKeychainSessionDataSource: KeychainSessionDataSource {
-    let service: String
-    let account: String
+public struct SecItemKeychainSessionDataSource: KeychainSessionDataSource {
+    public let service: String
+    public let account: String
 
-    func loadSessionData() -> Data? {
+    public init(service: String, account: String) {
+        self.service = service
+        self.account = account
+    }
+
+    public func loadSessionData() -> Data? {
         let context = LAContext()
         context.interactionNotAllowed = true
         let query: [String: Any] = baseQuery.merging([
@@ -31,7 +36,7 @@ struct SecItemKeychainSessionDataSource: KeychainSessionDataSource {
         return result as? Data
     }
 
-    func saveSessionData(_ data: Data) -> OSStatus {
+    public func saveSessionData(_ data: Data) -> OSStatus {
         let updateStatus = SecItemUpdate(
             baseQuery as CFDictionary,
             [kSecValueData as String: data] as CFDictionary
@@ -45,7 +50,7 @@ struct SecItemKeychainSessionDataSource: KeychainSessionDataSource {
         return SecItemAdd(attributes as CFDictionary, nil)
     }
 
-    func deleteSessionData() -> OSStatus {
+    public func deleteSessionData() -> OSStatus {
         let status = SecItemDelete(baseQuery as CFDictionary)
         return status == errSecItemNotFound ? errSecSuccess : status
     }
@@ -59,17 +64,24 @@ struct SecItemKeychainSessionDataSource: KeychainSessionDataSource {
     }
 }
 
+#if os(macOS)
 /// Loads Keychain secrets the same way go-keyring does: via `/usr/bin/security`.
 ///
 /// On recent macOS, `SecItemCopyMatching` can hang indefinitely on items created by
 /// the `security` CLI (even with `-A`), while `security find-generic-password -w`
 /// returns immediately. Prefer the CLI path so the menu bar never blocks.
-struct SystemKeychainSessionDataSource: KeychainSessionDataSource {
-    let service: String
-    let account: String
-    var securityPath: String = "/usr/bin/security"
+public struct SystemKeychainSessionDataSource: KeychainSessionDataSource {
+    public let service: String
+    public let account: String
+    public var securityPath: String
 
-    func loadSessionData() -> Data? {
+    public init(service: String, account: String, securityPath: String = "/usr/bin/security") {
+        self.service = service
+        self.account = account
+        self.securityPath = securityPath
+    }
+
+    public func loadSessionData() -> Data? {
         if let data = loadViaSecurityCLI() {
             return data
         }
@@ -77,7 +89,7 @@ struct SystemKeychainSessionDataSource: KeychainSessionDataSource {
         return loadViaSecItem()
     }
 
-    func saveSessionData(_ data: Data) -> OSStatus {
+    public func saveSessionData(_ data: Data) -> OSStatus {
         // Replace rather than update so ACL stays open (-A), matching CLI.
         _ = deleteSessionData()
         guard let password = String(data: data, encoding: .utf8) else {
@@ -86,7 +98,7 @@ struct SystemKeychainSessionDataSource: KeychainSessionDataSource {
         return addGenericPasswordAllowAll(password: password)
     }
 
-    func deleteSessionData() -> OSStatus {
+    public func deleteSessionData() -> OSStatus {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -188,18 +200,24 @@ struct SystemKeychainSessionDataSource: KeychainSessionDataSource {
         return String(data: data, encoding: .utf8)
     }
 }
+#endif
 
-struct KeychainSessionStore {
-    static let service = "com.brainbreaking.vaultbreak"
-    static let account = "session"
+public struct KeychainSessionStore {
+    public static let service = "com.brainbreaking.vaultbreak"
+    public static let account = "session"
 
     private let dataSource: KeychainSessionDataSource
 
-    init(dataSource: KeychainSessionDataSource? = nil) {
+    public init(dataSource: KeychainSessionDataSource? = nil) {
         if let dataSource {
             self.dataSource = dataSource
         } else {
-            #if APP_STORE
+            #if os(iOS)
+            self.dataSource = SecItemKeychainSessionDataSource(
+                service: Self.service,
+                account: Self.account
+            )
+            #elseif APP_STORE
             self.dataSource = SecItemKeychainSessionDataSource(
                 service: Self.service,
                 account: Self.account
@@ -213,7 +231,7 @@ struct KeychainSessionStore {
         }
     }
 
-    func load() -> Session? {
+    public func load() -> Session? {
         guard let raw = dataSource.loadSessionData() else {
             return nil
         }
@@ -225,7 +243,7 @@ struct KeychainSessionStore {
         }
     }
 
-    func save(_ session: Session) throws {
+    public func save(_ session: Session) throws {
         let json = try session.encode()
         let payload = Self.encodeGoKeyringPayload(json)
         let status = dataSource.saveSessionData(payload)
@@ -234,7 +252,7 @@ struct KeychainSessionStore {
         }
     }
 
-    func clear() throws {
+    public func clear() throws {
         let status = dataSource.deleteSessionData()
         // Already absent is success (SecItemDelete / missing item).
         if status != errSecSuccess && status != errSecItemNotFound {
@@ -248,7 +266,7 @@ struct KeychainSessionStore {
 
     /// go-keyring stores secrets with a well-known prefix so multiline/binary
     /// values survive `security`. Strip and decode before JSON parsing.
-    static func decodeGoKeyringPayload(_ data: Data) -> Data {
+    public static func decodeGoKeyringPayload(_ data: Data) -> Data {
         guard let text = String(data: data, encoding: .utf8) else {
             return data
         }
@@ -269,7 +287,7 @@ struct KeychainSessionStore {
         return data
     }
 
-    static func encodeGoKeyringPayload(_ json: Data) -> Data {
+    public static func encodeGoKeyringPayload(_ json: Data) -> Data {
         let wrapped = "go-keyring-base64:" + json.base64EncodedString()
         return Data(wrapped.utf8)
     }

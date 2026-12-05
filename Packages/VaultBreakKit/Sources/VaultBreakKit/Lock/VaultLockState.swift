@@ -1,25 +1,26 @@
+import Combine
 import Foundation
 import LocalAuthentication
 
 /// Test seam for `LAContext` device-owner authentication.
-protocol LocalAuthenticationEvaluating: AnyObject {
+public protocol LocalAuthenticationEvaluating: AnyObject {
     func canEvaluateDeviceOwnerAuthentication() -> Bool
     func evaluateDeviceOwnerAuthentication(reason: String) async throws -> Bool
 }
 
-final class LAContextEvaluator: LocalAuthenticationEvaluating {
+public final class LAContextEvaluator: LocalAuthenticationEvaluating {
     private let context: LAContext
 
-    init(context: LAContext = LAContext()) {
+    public init(context: LAContext = LAContext()) {
         self.context = context
     }
 
-    func canEvaluateDeviceOwnerAuthentication() -> Bool {
+    public func canEvaluateDeviceOwnerAuthentication() -> Bool {
         var error: NSError?
         return context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
     }
 
-    func evaluateDeviceOwnerAuthentication(reason: String) async throws -> Bool {
+    public func evaluateDeviceOwnerAuthentication(reason: String) async throws -> Bool {
         try await withCheckedThrowingContinuation { continuation in
             context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, error in
                 if let error {
@@ -33,29 +34,29 @@ final class LAContextEvaluator: LocalAuthenticationEvaluating {
 }
 
 @MainActor
-final class VaultLockState: ObservableObject {
-    @Published private(set) var isLocked = true
-    @Published private(set) var unlockError: String?
-    @Published private(set) var isUnlocking = false
+public final class VaultLockState: ObservableObject {
+    @Published public private(set) var isLocked = true
+    @Published public private(set) var unlockError: String?
+    @Published public private(set) var isUnlocking = false
 
     private let authenticator: LocalAuthenticationEvaluating
 
-    init(authenticator: LocalAuthenticationEvaluating = LAContextEvaluator()) {
+    public init(authenticator: LocalAuthenticationEvaluating = LAContextEvaluator()) {
         self.authenticator = authenticator
     }
 
     /// Whether LocalAuthentication can prompt (Touch ID, Apple Watch, or device password).
-    var canUseDeviceOwnerAuthentication: Bool {
+    public var canUseDeviceOwnerAuthentication: Bool {
         authenticator.canEvaluateDeviceOwnerAuthentication()
     }
 
-    func lock() {
+    public func lock() {
         isLocked = true
         unlockError = nil
     }
 
     /// UI lock only — does not clear Keychain session tokens.
-    func unlock() async {
+    public func unlock() async {
         guard isLocked else { return }
         isUnlocking = true
         unlockError = nil

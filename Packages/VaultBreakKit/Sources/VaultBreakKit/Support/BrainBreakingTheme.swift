@@ -1,24 +1,29 @@
 import SwiftUI
 
 /// Brain Breaking brand tokens shared by tray popover and mini-console.
-enum BrainBreakingTheme {
-    static let ink = Color(red: 10 / 255, green: 10 / 255, blue: 8 / 255)
-    static let surface = Color(red: 18 / 255, green: 18 / 255, blue: 16 / 255)
-    static let sand = Color(red: 247 / 255, green: 246 / 255, blue: 242 / 255)
+public enum BrainBreakingTheme {
+    public static let ink = Color(red: 10 / 255, green: 10 / 255, blue: 8 / 255)
+    public static let surface = Color(red: 18 / 255, green: 18 / 255, blue: 16 / 255)
+    public static let sand = Color(red: 247 / 255, green: 246 / 255, blue: 242 / 255)
     /// Secondary labels on ink — kept brighter than mid-gray so MenuBarExtra stays readable.
-    static let muted = Color(red: 168 / 255, green: 168 / 255, blue: 158 / 255)
-    static let accent = Color(red: 217 / 255, green: 59 / 255, blue: 45 / 255)
-    static let accentHover = Color(red: 232 / 255, green: 71 / 255, blue: 42 / 255)
-    static let border = sand.opacity(0.12)
-    static let rowHeight: CGFloat = 30
+    public static let muted = Color(red: 168 / 255, green: 168 / 255, blue: 158 / 255)
+    public static let accent = Color(red: 217 / 255, green: 59 / 255, blue: 45 / 255)
+    public static let accentHover = Color(red: 232 / 255, green: 71 / 255, blue: 42 / 255)
+    public static let border = sand.opacity(0.12)
+    public static let rowHeight: CGFloat = 30
 }
 
 /// Single Lock switch — ON = unlocked, OFF = locked (no separate Lock/Unlock buttons).
-struct VaultLockSwitch: View {
+public struct VaultLockSwitch: View {
     @ObservedObject var lockState: VaultLockState
-    var onDidLock: (() -> Void)?
+    public var onDidLock: (() -> Void)?
 
-    var body: some View {
+    public init(lockState: VaultLockState, onDidLock: (() -> Void)? = nil) {
+        self.lockState = lockState
+        self.onDidLock = onDidLock
+    }
+
+    public var body: some View {
         HStack(spacing: 8) {
             Text(lockState.isLocked ? "Vault locked" : "Vault unlocked")
                 .font(.caption.weight(.medium))

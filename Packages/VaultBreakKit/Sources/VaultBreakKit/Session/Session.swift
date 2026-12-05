@@ -1,12 +1,12 @@
 import Foundation
 
-struct Session: Codable, Equatable {
-    var version: Int
-    var apiUrl: String
-    var token: String
-    var email: String?
-    var memberId: String?
-    var updatedAt: Date?
+public struct Session: Codable, Equatable {
+    public var version: Int
+    public var apiUrl: String
+    public var token: String
+    public var email: String?
+    public var memberId: String?
+    public var updatedAt: Date?
 
     enum CodingKeys: String, CodingKey {
         case version
@@ -17,7 +17,7 @@ struct Session: Codable, Equatable {
         case updatedAt
     }
 
-    init(
+    public init(
         version: Int = 1,
         apiUrl: String,
         token: String,
@@ -33,7 +33,7 @@ struct Session: Codable, Equatable {
         self.updatedAt = updatedAt
     }
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let rawVersion = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
         version = rawVersion == 0 ? 1 : rawVersion
@@ -44,7 +44,7 @@ struct Session: Codable, Equatable {
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
     }
 
-    static func decode(from data: Data) throws -> Session {
+    public static func decode(from data: Data) throws -> Session {
         let decoder = JSONDecoder()
         // Go's encoding/json emits RFC3339 with fractional seconds (e.g. …58.443571Z).
         // Foundation's .iso8601 strategy rejects those and would leave the tray signed out.
@@ -58,7 +58,7 @@ struct Session: Codable, Equatable {
         return session
     }
 
-    func encode() throws -> Data {
+    public func encode() throws -> Data {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .custom { date, encoder in
             var container = encoder.singleValueContainer()
@@ -89,11 +89,11 @@ struct Session: Codable, Equatable {
     }
 }
 
-enum SessionError: Error, Equatable {
+public enum SessionError: Error, Equatable {
     case unsupportedVersion(Int)
 }
 
-enum KeychainSessionError: Error, Equatable {
+public enum KeychainSessionError: Error, Equatable {
     case saveFailed(OSStatus)
     case clearFailed(OSStatus)
 }

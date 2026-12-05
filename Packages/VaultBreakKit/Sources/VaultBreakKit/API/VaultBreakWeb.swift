@@ -1,16 +1,16 @@
 import Foundation
 
 /// Single source of truth for VaultBreak web app URLs.
-enum VaultBreakWeb {
-    static let productionBaseURL = URL(string: "https://vault.brainbreaking.com")!
+public enum VaultBreakWeb {
+    public static let productionBaseURL = URL(string: "https://vault.brainbreaking.com")!
 
-    static var baseURL: URL {
+    public static var baseURL: URL {
         resolvedBaseURL()
     }
 
     /// Allows Debug builds to exercise an HTTPS preview or an HTTP loopback
     /// server without making the override available to release builds.
-    static func resolvedBaseURL(
+    public static func resolvedBaseURL(
         environment: [String: String] = ProcessInfo.processInfo.environment
     ) -> URL {
         #if DEBUG
@@ -45,9 +45,25 @@ enum VaultBreakWeb {
     }
     #endif
 
-    static var overviewURL: URL { baseURL.appendingPathComponent("overview") }
-    static var handoffsURL: URL { baseURL.appendingPathComponent("handoffs") }
-    static var accountDeletionURL: URL {
+    /// Device-login browser URL. Production always requires HTTPS.
+    /// Debug also allows HTTP against loopback so local Next.js can drive ASWebAuthenticationSession.
+    public static func isAllowedDeviceVerificationURL(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased() else { return false }
+        if scheme == "https" { return true }
+        #if DEBUG
+        if scheme == "http",
+           let host = url.host?.lowercased(),
+           host == "localhost" || host == "127.0.0.1" || host == "::1"
+        {
+            return true
+        }
+        #endif
+        return false
+    }
+
+    public static var overviewURL: URL { baseURL.appendingPathComponent("overview") }
+    public static var handoffsURL: URL { baseURL.appendingPathComponent("handoffs") }
+    public static var accountDeletionURL: URL {
         var components = URLComponents(
             url: baseURL.appendingPathComponent("account/delete"),
             resolvingAgainstBaseURL: false
