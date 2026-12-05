@@ -1,0 +1,15 @@
+appId: com.brainbreaking.vaultbreak.ios
+---
+# Extends smoke-launch: opens first handoff detail when a row exists.
+# Skip manually if inbox is empty (no handoffs).
+- launchApp
+- tapOn:
+    id: tab.inbox
+- assertVisible:
+    id: inbox.list
+# Tap first list row (Maestro matches any tappable cell in inbox list).
+- tapOn:
+    id: inbox.list
+    index: 0
+- assertVisible:
+    id: inbox.detail

@@ -88,6 +88,41 @@ final class PopoverSecretsViewModelTests: XCTestCase {
         XCTAssertEqual(vm.filteredSecrets.map(\.id), ["b"])
     }
 
+    func testEmptySearchReturnsAllSecrets() async {
+        let a = metadata(name: "Alpha", id: "a")
+        let b = metadata(name: "Beta", id: "b")
+        let client = MockSecretsAPIClient(listResult: .success([a, b]))
+        let vm = PopoverSecretsViewModel(
+            clientFactory: { client },
+            clipboard: ClipboardClearService(pasteboard: MockPasteboard(), scheduler: MockClipboardScheduler())
+        )
+        await vm.loadSecrets()
+
+        vm.searchText = ""
+        XCTAssertEqual(vm.filteredSecrets.map(\.id), ["a", "b"])
+        vm.searchText = "  \n  "
+        XCTAssertEqual(vm.filteredSecrets.map(\.id), ["a", "b"])
+    }
+
+    func testCopyFailureShowsGenericErrorWithoutPlaintext() async {
+        let meta = metadata(name: "Key", id: "secret-1")
+        let leakedValue = "super-secret-plaintext-xyzzy"
+        let client = MockSecretsAPIClient(
+            listResult: .success([meta]),
+            getResult: .failure(NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Reveal failed: \(leakedValue)"]))
+        )
+        let vm = PopoverSecretsViewModel(
+            clientFactory: { client },
+            clipboard: ClipboardClearService(pasteboard: MockPasteboard(), scheduler: MockClipboardScheduler())
+        )
+
+        await vm.copySecret(id: "secret-1")
+
+        XCTAssertEqual(vm.copyError, "Copy failed")
+        XCTAssertFalse(vm.copyError?.contains(leakedValue) ?? true)
+        XCTAssertNil(vm.copiedSecretID)
+    }
+
     func testCopySecretWritesClipboardAndSetsCopiedID() async {
         let meta = metadata(name: "Key", id: "secret-1")
         let secret = SecretWithValue(metadata: meta, value: "hunter2")

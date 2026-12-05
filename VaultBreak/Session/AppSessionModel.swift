@@ -6,6 +6,8 @@ final class AppSessionModel: ObservableObject {
     @Published private(set) var session: Session?
 
     private let store: KeychainSessionStore
+    /// Last registered APNs token (hex) for unregister on sign-out.
+    var lastApnsToken: String?
 
     var isSignedIn: Bool {
         session != nil
@@ -45,8 +47,14 @@ final class AppSessionModel: ObservableObject {
     }
 
     func clearSession() throws {
+        if let token = lastApnsToken, let client = try? makeAPIClient() {
+            Task {
+                try? await client.unregisterApnsDevice(token: token, platform: "macos")
+            }
+        }
         try store.clear()
         session = nil
+        lastApnsToken = nil
     }
 
     /// Persists a new session (device login) and updates in-memory state.
@@ -60,18 +68,16 @@ final class AppSessionModel: ObservableObject {
         NSWorkspace.shared.open(VaultBreakWeb.handoffsURL)
     }
 
-    func handleOpenURL(_ url: URL) {
-        switch VaultBreakURLParser.action(for: url) {
+    func handleOpenURL(_ url: URL) -> VaultBreakURLParser.Action? {
+        let action = VaultBreakURLParser.action(for: url)
+        switch action {
         case .sessionUpdated:
             reload()
         case .open:
             onOpenVault?()
-        case .accountDeleted:
-            // Destructive callbacks are accepted only by the active,
-            // state-bound ASWebAuthenticationSession in DeleteAccountModel.
-            break
-        case nil:
+        case .accountDeleted, .handoffLink, .handoffInboxID, nil:
             break
         }
+        return action
     }
 }

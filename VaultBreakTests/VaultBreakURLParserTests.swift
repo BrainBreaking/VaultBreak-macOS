@@ -74,4 +74,26 @@ final class VaultBreakURLParserTests: XCTestCase {
     func testWrongSchemeReturnsNil() {
         XCTAssertNil(VaultBreakURLParser.action(for: URL(string: "https://open")!))
     }
+
+    func testHandoffUniversalLink() {
+        let url = URL(string: "https://vault.brainbreaking.com/h/token-abc")!
+        XCTAssertEqual(VaultBreakURLParser.action(for: url), .handoffLink(token: "token-abc"))
+        XCTAssertEqual(VaultBreakURLParser.handoffRetrieveToken(from: url), "token-abc")
+    }
+
+    func testNonVaultHostIgnoredForHandoffLink() {
+        let url = URL(string: "https://example.com/h/token-abc")!
+        XCTAssertNil(VaultBreakURLParser.action(for: url))
+    }
+
+    func testInboxHandoffDeepLink() {
+        let url = URL(string: "vaultbreak://inbox/handoff/ho-42")!
+        XCTAssertEqual(VaultBreakURLParser.action(for: url), .handoffInboxID(id: "ho-42"))
+        XCTAssertEqual(VaultBreakURLParser.inboxHandoffID(from: url), "ho-42")
+    }
+
+    func testInboxHandoffDeepLinkInvalidPath() {
+        let url = URL(string: "vaultbreak://inbox/other/ho-42")!
+        XCTAssertNil(VaultBreakURLParser.inboxHandoffID(from: url))
+    }
 }

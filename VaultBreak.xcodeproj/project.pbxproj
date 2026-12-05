@@ -8,55 +8,87 @@
 
 /* Begin PBXBuildFile section */
 		03CA5AF2D0B6BE722B9471DD /* PopoverSecretsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF9B6E04BDA29852C9E1AFD /* PopoverSecretsViewModelTests.swift */; };
+		0B75F2114F779FF736F4B756 /* VaultBreakKit in Frameworks */ = {isa = PBXBuildFile; productRef = 59313EBAC991530D6FA231A2 /* VaultBreakKit */; };
 		0BD5A87849DE977A4EE30B8A /* VaultBreakWebTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBB5D9A868A1338029D6369E /* VaultBreakWebTests.swift */; };
-		10833661D4CD37422C7CEA08 /* KeychainSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F39DBAADCE6A87BB7368216 /* KeychainSessionStore.swift */; };
+		0D9C9C00CA1C3E5976CA17FA /* ConsoleHandoffsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F64A04FA6F9C33B58B40E0 /* ConsoleHandoffsViewModelTests.swift */; };
 		12B88FF0D1266DB84354B5F7 /* HandoffsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDFB24E75C05C5E959E6F525 /* HandoffsListView.swift */; };
-		13EC8E30D9308236FA0595FF /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484CEB3E0382BFA96B5A1F8C /* APIClient.swift */; };
-		144C6D3BB74A39048EF0F44D /* DeviceAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E530EB4C61CB367734CF8925 /* DeviceAuthClient.swift */; };
 		1784C4A5907A32F05029286B /* VaultBreakApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 701DBAEF9C6C33915498DEDA /* VaultBreakApp.swift */; };
-		247F7340B9C9136585493044 /* BrainBreakingTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED99A825D8C557D626E5C118 /* BrainBreakingTheme.swift */; };
+		17A3DD860C7FB688E456D4B7 /* InboxViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FDD71149991D55BDB2CCE8 /* InboxViewModelTests.swift */; };
+		1A4CEAECE32351559BB71228 /* SecretsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704177052A79A01975588266 /* SecretsListView.swift */; };
+		21720E9FA8E3237149B283FF /* InboxDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05937E2F54F9A2CC29739E7 /* InboxDetailView.swift */; };
+		286FC8480B53CD9A5B6609E5 /* VaultBreakiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25DD8053CCEF601A231B475C /* VaultBreakiOSApp.swift */; };
 		29D61C1057BE53B71DA5E028 /* AppSessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020EB5A45B3ADF800E6A869E /* AppSessionModel.swift */; };
 		2A377F52CF69EBF7092A14C4 /* DeviceSignInModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BDC1EEFA8C15E6FD4C9C7F9 /* DeviceSignInModel.swift */; };
+		2CAC6090B3FBDA8A7E615D3D /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BB29B67D3582F91961532D3 /* AccountView.swift */; };
+		2E74DF1B4ECB200B2ECBF6EF /* InboxPendingRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAA9D30B9D8171291BBA7EC /* InboxPendingRouting.swift */; };
+		2FB819AD889508754BF87C64 /* VaultBreakKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1C5661500B552D2DD09DF779 /* VaultBreakKit */; };
 		2FD0637034C8335BC7F5456E /* AppSessionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 752392FBBE82E45BB16BEA07 /* AppSessionModelTests.swift */; };
+		2FE8D17A62AA859E49AB05D8 /* ConsoleNavigationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68FBA319208C7855822CA91B /* ConsoleNavigationModel.swift */; };
 		2FEB60C3E989EA076206C01C /* DeviceSignInModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1467BC2D7DCF7A88974C607 /* DeviceSignInModelTests.swift */; };
-		3055D2386FF2F63CE2131442 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413DC56CEA65EF571EAE6CA8 /* Session.swift */; };
-		3294EA4811A3466BD875B938 /* SecretsAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E46698070DC6691EB660E04C /* SecretsAPIClient.swift */; };
+		30F76E15ABA0F7C46A6F60B2 /* AppNavigationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D78F5B3FB7791155ED54990A /* AppNavigationModel.swift */; };
 		35793305FE1A6B48BF3837C4 /* SecretsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 065D2AD6CAC196AAAFAB1E07 /* SecretsListView.swift */; };
 		3803CC1776CB5B443EE50090 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECE4681A3F3C62B62F6437C4 /* APIClientTests.swift */; };
 		38D9F52E22E7760A0742CB03 /* VaultBreakAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B707EC870DD0F443C0B946E /* VaultBreakAppDelegate.swift */; };
+		3C2DA621DAF6382535C2BEEE /* ConsoleInboxViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1112FFE6519A7524EC96314D /* ConsoleInboxViewModelTests.swift */; };
+		3F690D22C30C57DE5C89E588 /* InboxViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 760CD313CAFE8E2B44113C9C /* InboxViewModel.swift */; };
+		45C1D98658243D5B7F95D521 /* InboxPendingRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 217A2A92F30BC8A0B0B2309D /* InboxPendingRouting.swift */; };
 		48533A3353CE23C85B2C22E2 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E56E619B392A094EF0A320CA /* PopoverView.swift */; };
+		5164D9AAF41CA7699E68311A /* SecretsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCADCE1B3E268E4A1D898C65 /* SecretsViewModel.swift */; };
+		52E7683DF39B5005C489681F /* DeleteAccountModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E22E70E0E715AE1761E815F /* DeleteAccountModel.swift */; };
 		558732F6936BAB8935E63373 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EFB929BE32CC9628AD7B5522 /* Assets.xcassets */; };
 		5A0B880E3A5EE764D3E76304 /* SessionDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C5226294E378976988ACEC /* SessionDisplay.swift */; };
+		61654C01A21D6D97B4F46787 /* AccountViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D53D5EB30C24B9F20AD87E28 /* AccountViewModel.swift */; };
+		6310B5A7AB4D24F284A93B17 /* VaultBreakKitExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55EC0C81F628134CE389A794 /* VaultBreakKitExport.swift */; };
 		64191637642B9E290BA936C8 /* KeychainSessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5319865E36C63937A54061 /* KeychainSessionStoreTests.swift */; };
 		653BED3B185B9AD60D205306 /* VaultBreakURLParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A9734949079C79DA912F893 /* VaultBreakURLParserTests.swift */; };
+		6C5C841AAFA234968E8BD231 /* InboxPendingRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2E27BADB44DB6C4ED62DFFA /* InboxPendingRoutingTests.swift */; };
 		6CCBC85EF7CBE273E053EDBC /* WebAuthenticationSessionPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856E091BDB7CC761A33BEA46 /* WebAuthenticationSessionPresenter.swift */; };
-		701828197AF19C87EAD6CF94 /* Clipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F22ACDADF3E79D391A7CB6 /* Clipboard.swift */; };
 		76A5035504291F51C1DD4BA6 /* SessionCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248CBF82AEDFD5BC40623F3E /* SessionCodecTests.swift */; };
 		7C8CB50DBF49A5B54DCB60A0 /* LoginItemServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29B0CFAA286E0C1A6E8EDA99 /* LoginItemServiceTests.swift */; };
-		80240FB00BC4C64018C88726 /* VaultLockState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 814DAB9CB23E797DC8E85073 /* VaultLockState.swift */; };
+		7E6856F37C21A93978103EE1 /* ConsoleSecretsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578F639D89C01605220FC0C5 /* ConsoleSecretsViewModelTests.swift */; };
+		82184BA68CF5CFB18BCC6EB2 /* VaultBreakURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6108F135677ACE741CC8FB03 /* VaultBreakURL.swift */; };
 		830735948930BBFB3F9A717A /* ConsoleSecretsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37068D0728ADF651C433A888 /* ConsoleSecretsViewModel.swift */; };
+		833A336327BC8BDDEC063A9F /* DeviceSignInModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10DCC73C8EA9AD4DBBE1FBA /* DeviceSignInModel.swift */; };
+		8959BDF6C93D52485A6DECFD /* InboxDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77978B7E8E0395E01663617 /* InboxDetailView.swift */; };
+		8A0A77245AB722CBE15CC1E6 /* VaultBreakKitExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE36BB7770AE391E4FF9D6D /* VaultBreakKitExport.swift */; };
 		8C67698EA32A2D60074624CA /* DeleteAccountModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A29C84BF31BB60FC9BFB21E /* DeleteAccountModel.swift */; };
 		9182112F069623084DF6D980 /* DockIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 8516EEBF9FE24881FBDA2A79 /* DockIcon.icns */; };
+		96210011FED7F08BED7F01FF /* MacPushRegistrationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4CF20D826EEE2F127D67620 /* MacPushRegistrationModel.swift */; };
 		9ADB46AB6404385CD48A523E /* HandoffAttention.swift in Sources */ = {isa = PBXBuildFile; fileRef = E880967F6633C991F2888C57 /* HandoffAttention.swift */; };
+		9F603A61C211506400BDFE14 /* AppSessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E566B67A0226AB13478A48 /* AppSessionModel.swift */; };
+		A38D37F2DBE973873EDFAE17 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDB4C194B25DEE099B75169 /* RootView.swift */; };
 		A676F231C1E61E767528AEE2 /* PopoverSecretsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC43685CAE6686236C4739E8 /* PopoverSecretsViewModel.swift */; };
+		A7E3028CB858C63263EED0FD /* InboxListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFEE6A15281222B8BFA4BB7 /* InboxListView.swift */; };
 		AAF8103488EB6C78B42D51CA /* LoginItemService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4452A471EE209C3B97D1DC57 /* LoginItemService.swift */; };
 		AC3D4CD63DAEC5358A9FA34C /* HandoffAttentionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A0893AAA35B784A7AF24701 /* HandoffAttentionTests.swift */; };
 		AEC33F0A257665F4AAE116D6 /* DeleteAccountModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5A89B4017FF9E2F6664DF3 /* DeleteAccountModelTests.swift */; };
-		C16020EBAFF9258A8AC3446B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF11F19B564E71F964752DC3 /* Models.swift */; };
+		B0A4C2A4866D519BBF919310 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A942786708BC4CB0221755E2 /* SignInView.swift */; };
+		B17BF67F2EE722EB48DC6456 /* VaultBreakURLParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 632DB4CC0527A69AC60246E7 /* VaultBreakURLParserTests.swift */; };
+		B4E3C75E578CA1899E3615D4 /* InboxPendingRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 719639F9A1A35C6129F6974C /* InboxPendingRoutingTests.swift */; };
+		B7C327FB709A0E5B5316A87B /* InboxListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE9DD2656ABF16E5CBDAB830 /* InboxListView.swift */; };
+		C3906B8398124ADB2404D3CB /* ConsoleInboxViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527DCFD6B91BB171B62D49D9 /* ConsoleInboxViewModel.swift */; };
 		C5CA068ABE837731B4D51108 /* MiniConsoleWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345ED106CD2F438EAD723729 /* MiniConsoleWindow.swift */; };
+		CAADD7BFA8C47DACB35FC672 /* AppNavigationModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7188D03D1C8337CF28D794CF /* AppNavigationModelTests.swift */; };
 		CC630FC708E6031A4C6D5131 /* ConsoleHandoffsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 471241C59EEB2B40EB3A67CF /* ConsoleHandoffsViewModel.swift */; };
-		CDCB1281798140690146F87C /* DeviceAuthModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBF5C8A35F8CD99C1E537818 /* DeviceAuthModels.swift */; };
+		D2B9E7022DEF2504CE49423C /* WebAuthenticationSessionPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC037AE2319D1153506F7593 /* WebAuthenticationSessionPresenter.swift */; };
+		D56684C403DC9D745129A349 /* PushRegistrationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E9B99F52D04DA4F1AFE3270 /* PushRegistrationModel.swift */; };
 		DAB62F04AB5F83FFB72E540C /* DeviceAuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C936A8351A6C315D7F65DA /* DeviceAuthClientTests.swift */; };
 		E351BAD9ED34C206CA04C479 /* VaultBreakURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CE239EBC0C8C6A0B9D6DA5 /* VaultBreakURL.swift */; };
 		E6A20C625E74AC8577DD2F99 /* VaultLockStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 620661CFDB0E55988F7525DA /* VaultLockStateTests.swift */; };
 		ED1BCDCFC914F532B6910F0F /* SessionDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40DAC8AF8752A10050D247BA /* SessionDisplayTests.swift */; };
 		F1932B9C3A5216D23F564F90 /* ClipboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489A7EBDDD56C89FE7EBBF9A /* ClipboardTests.swift */; };
 		F37E73CB51BAA7369128714D /* MenuBarContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D06A53FEE89631E4C85B7D /* MenuBarContentView.swift */; };
-		F5ACFB737A67FB670F2507E8 /* VaultBreakWeb.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6EBDF0907928B15D8D7FF3C /* VaultBreakWeb.swift */; };
 		FF52134E08901EB82132B69A /* MiniConsoleContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19BAA16D28F415A691538BE1 /* MiniConsoleContentView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		37835C9E7557B525968F1595 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 69359044EC4CB15B3CDF6D83 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1AEAF166B3760642FED24EB4;
+			remoteInfo = VaultBreakiOS;
+		};
 		F7D64A72AE6059D4A7929123 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 69359044EC4CB15B3CDF6D83 /* Project object */;
@@ -71,55 +103,103 @@
 		065D2AD6CAC196AAAFAB1E07 /* SecretsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretsListView.swift; sourceTree = "<group>"; };
 		0A29C84BF31BB60FC9BFB21E /* DeleteAccountModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountModel.swift; sourceTree = "<group>"; };
 		0BDC1EEFA8C15E6FD4C9C7F9 /* DeviceSignInModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSignInModel.swift; sourceTree = "<group>"; };
+		1112FFE6519A7524EC96314D /* ConsoleInboxViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleInboxViewModelTests.swift; sourceTree = "<group>"; };
+		1184A726A46B5A96A7DDFBFD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		152A9461F827B590D66D6FBE /* VaultBreakTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VaultBreakTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		19BAA16D28F415A691538BE1 /* MiniConsoleContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniConsoleContentView.swift; sourceTree = "<group>"; };
 		19D06A53FEE89631E4C85B7D /* MenuBarContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContentView.swift; sourceTree = "<group>"; };
 		1A9734949079C79DA912F893 /* VaultBreakURLParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakURLParserTests.swift; sourceTree = "<group>"; };
+		217A2A92F30BC8A0B0B2309D /* InboxPendingRouting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxPendingRouting.swift; sourceTree = "<group>"; };
 		248CBF82AEDFD5BC40623F3E /* SessionCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCodecTests.swift; sourceTree = "<group>"; };
 		24CE239EBC0C8C6A0B9D6DA5 /* VaultBreakURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakURL.swift; sourceTree = "<group>"; };
+		25DD8053CCEF601A231B475C /* VaultBreakiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakiOSApp.swift; sourceTree = "<group>"; };
 		29B0CFAA286E0C1A6E8EDA99 /* LoginItemServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemServiceTests.swift; sourceTree = "<group>"; };
-		2F39DBAADCE6A87BB7368216 /* KeychainSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStore.swift; sourceTree = "<group>"; };
+		30B448BE52E17438B1F8EB5C /* VaultBreakiOSTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VaultBreakiOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		345ED106CD2F438EAD723729 /* MiniConsoleWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniConsoleWindow.swift; sourceTree = "<group>"; };
 		37068D0728ADF651C433A888 /* ConsoleSecretsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleSecretsViewModel.swift; sourceTree = "<group>"; };
+		3AE36BB7770AE391E4FF9D6D /* VaultBreakKitExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakKitExport.swift; sourceTree = "<group>"; };
+		3DCDF6AB8AC68D836A0B8D17 /* VaultBreakiOSRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VaultBreakiOSRelease.entitlements; sourceTree = "<group>"; };
 		40DAC8AF8752A10050D247BA /* SessionDisplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDisplayTests.swift; sourceTree = "<group>"; };
-		413DC56CEA65EF571EAE6CA8 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		42B75459FB21B0E6AB33D69D /* VaultBreakiOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VaultBreakiOS.entitlements; sourceTree = "<group>"; };
 		4452A471EE209C3B97D1DC57 /* LoginItemService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemService.swift; sourceTree = "<group>"; };
 		471241C59EEB2B40EB3A67CF /* ConsoleHandoffsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleHandoffsViewModel.swift; sourceTree = "<group>"; };
-		484CEB3E0382BFA96B5A1F8C /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		489A7EBDDD56C89FE7EBBF9A /* ClipboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardTests.swift; sourceTree = "<group>"; };
+		527DCFD6B91BB171B62D49D9 /* ConsoleInboxViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleInboxViewModel.swift; sourceTree = "<group>"; };
+		55EC0C81F628134CE389A794 /* VaultBreakKitExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakKitExport.swift; sourceTree = "<group>"; };
+		578F639D89C01605220FC0C5 /* ConsoleSecretsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleSecretsViewModelTests.swift; sourceTree = "<group>"; };
 		5A5A89B4017FF9E2F6664DF3 /* DeleteAccountModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountModelTests.swift; sourceTree = "<group>"; };
+		5BB29B67D3582F91961532D3 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		5E22E70E0E715AE1761E815F /* DeleteAccountModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountModel.swift; sourceTree = "<group>"; };
+		6108F135677ACE741CC8FB03 /* VaultBreakURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakURL.swift; sourceTree = "<group>"; };
 		620661CFDB0E55988F7525DA /* VaultLockStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultLockStateTests.swift; sourceTree = "<group>"; };
+		632DB4CC0527A69AC60246E7 /* VaultBreakURLParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakURLParserTests.swift; sourceTree = "<group>"; };
+		66C5BD1F803DD538FE4C6E39 /* VaultBreakiOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VaultBreakiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		68FBA319208C7855822CA91B /* ConsoleNavigationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleNavigationModel.swift; sourceTree = "<group>"; };
 		69C5226294E378976988ACEC /* SessionDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDisplay.swift; sourceTree = "<group>"; };
 		6A0893AAA35B784A7AF24701 /* HandoffAttentionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffAttentionTests.swift; sourceTree = "<group>"; };
+		6BAA9D30B9D8171291BBA7EC /* InboxPendingRouting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxPendingRouting.swift; sourceTree = "<group>"; };
 		701DBAEF9C6C33915498DEDA /* VaultBreakApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakApp.swift; sourceTree = "<group>"; };
+		704177052A79A01975588266 /* SecretsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretsListView.swift; sourceTree = "<group>"; };
+		7188D03D1C8337CF28D794CF /* AppNavigationModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNavigationModelTests.swift; sourceTree = "<group>"; };
+		719639F9A1A35C6129F6974C /* InboxPendingRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxPendingRoutingTests.swift; sourceTree = "<group>"; };
 		752392FBBE82E45BB16BEA07 /* AppSessionModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSessionModelTests.swift; sourceTree = "<group>"; };
-		814DAB9CB23E797DC8E85073 /* VaultLockState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultLockState.swift; sourceTree = "<group>"; };
+		760CD313CAFE8E2B44113C9C /* InboxViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxViewModel.swift; sourceTree = "<group>"; };
+		7E9B99F52D04DA4F1AFE3270 /* PushRegistrationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushRegistrationModel.swift; sourceTree = "<group>"; };
+		83F64A04FA6F9C33B58B40E0 /* ConsoleHandoffsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleHandoffsViewModelTests.swift; sourceTree = "<group>"; };
 		8516EEBF9FE24881FBDA2A79 /* DockIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = DockIcon.icns; sourceTree = "<group>"; };
 		856E091BDB7CC761A33BEA46 /* WebAuthenticationSessionPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebAuthenticationSessionPresenter.swift; sourceTree = "<group>"; };
 		8AF9B6E04BDA29852C9E1AFD /* PopoverSecretsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverSecretsViewModelTests.swift; sourceTree = "<group>"; };
 		8B707EC870DD0F443C0B946E /* VaultBreakAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakAppDelegate.swift; sourceTree = "<group>"; };
 		8D5319865E36C63937A54061 /* KeychainSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStoreTests.swift; sourceTree = "<group>"; };
+		A05937E2F54F9A2CC29739E7 /* InboxDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxDetailView.swift; sourceTree = "<group>"; };
+		A7FDD71149991D55BDB2CCE8 /* InboxViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxViewModelTests.swift; sourceTree = "<group>"; };
+		A942786708BC4CB0221755E2 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		ACAB0EC61472FFAF9D81C1C2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		AF11F19B564E71F964752DC3 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		B3F22ACDADF3E79D391A7CB6 /* Clipboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clipboard.swift; sourceTree = "<group>"; };
+		ADFEE6A15281222B8BFA4BB7 /* InboxListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxListView.swift; sourceTree = "<group>"; };
+		BE9DD2656ABF16E5CBDAB830 /* InboxListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxListView.swift; sourceTree = "<group>"; };
+		C10DCC73C8EA9AD4DBBE1FBA /* DeviceSignInModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSignInModel.swift; sourceTree = "<group>"; };
 		C1467BC2D7DCF7A88974C607 /* DeviceSignInModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSignInModelTests.swift; sourceTree = "<group>"; };
 		CBB5D9A868A1338029D6369E /* VaultBreakWebTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakWebTests.swift; sourceTree = "<group>"; };
 		CC43685CAE6686236C4739E8 /* PopoverSecretsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverSecretsViewModel.swift; sourceTree = "<group>"; };
+		CCADCE1B3E268E4A1D898C65 /* SecretsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretsViewModel.swift; sourceTree = "<group>"; };
+		D3E566B67A0226AB13478A48 /* AppSessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSessionModel.swift; sourceTree = "<group>"; };
+		D4CF20D826EEE2F127D67620 /* MacPushRegistrationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPushRegistrationModel.swift; sourceTree = "<group>"; };
+		D53D5EB30C24B9F20AD87E28 /* AccountViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViewModel.swift; sourceTree = "<group>"; };
 		D625A65347D4401B7AB7128C /* VaultBreak.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VaultBreak.entitlements; sourceTree = "<group>"; };
 		D6C936A8351A6C315D7F65DA /* DeviceAuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceAuthClientTests.swift; sourceTree = "<group>"; };
-		DBF5C8A35F8CD99C1E537818 /* DeviceAuthModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceAuthModels.swift; sourceTree = "<group>"; };
+		D77978B7E8E0395E01663617 /* InboxDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxDetailView.swift; sourceTree = "<group>"; };
+		D78F5B3FB7791155ED54990A /* AppNavigationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNavigationModel.swift; sourceTree = "<group>"; };
 		DDFB24E75C05C5E959E6F525 /* HandoffsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffsListView.swift; sourceTree = "<group>"; };
 		E0B93452B9C886CC8D0271F7 /* VaultBreak.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VaultBreak.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		E46698070DC6691EB660E04C /* SecretsAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretsAPIClient.swift; sourceTree = "<group>"; };
-		E530EB4C61CB367734CF8925 /* DeviceAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceAuthClient.swift; sourceTree = "<group>"; };
+		E2E27BADB44DB6C4ED62DFFA /* InboxPendingRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxPendingRoutingTests.swift; sourceTree = "<group>"; };
+		E38BD54EF1D19746852F0C86 /* VaultBreakKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = VaultBreakKit; path = Packages/VaultBreakKit; sourceTree = SOURCE_ROOT; };
 		E56E619B392A094EF0A320CA /* PopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverView.swift; sourceTree = "<group>"; };
-		E6EBDF0907928B15D8D7FF3C /* VaultBreakWeb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakWeb.swift; sourceTree = "<group>"; };
 		E880967F6633C991F2888C57 /* HandoffAttention.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffAttention.swift; sourceTree = "<group>"; };
 		ECE4681A3F3C62B62F6437C4 /* APIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientTests.swift; sourceTree = "<group>"; };
-		ED99A825D8C557D626E5C118 /* BrainBreakingTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrainBreakingTheme.swift; sourceTree = "<group>"; };
 		EDD49FAD50825A39B2532C23 /* VaultBreakMAS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VaultBreakMAS.entitlements; sourceTree = "<group>"; };
+		EDDB4C194B25DEE099B75169 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		EFB929BE32CC9628AD7B5522 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FC037AE2319D1153506F7593 /* WebAuthenticationSessionPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebAuthenticationSessionPresenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		84BEE2E119D7266F0D5BEF8E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B75F2114F779FF736F4B756 /* VaultBreakKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F04BC0BE004F4E03F43A3A22 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FB819AD889508754BF87C64 /* VaultBreakKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		094294C8AC58C309BC124812 /* Tray */ = {
@@ -135,21 +215,42 @@
 			path = Tray;
 			sourceTree = "<group>";
 		};
-		2E55140DCBB7EB1F735ECB14 /* Lock */ = {
+		1A8D12C2CE034B3E1AA6826F /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				814DAB9CB23E797DC8E85073 /* VaultLockState.swift */,
+				1184A726A46B5A96A7DDFBFD /* Info.plist */,
+				42B75459FB21B0E6AB33D69D /* VaultBreakiOS.entitlements */,
+				3DCDF6AB8AC68D836A0B8D17 /* VaultBreakiOSRelease.entitlements */,
 			);
-			path = Lock;
+			path = Resources;
 			sourceTree = "<group>";
 		};
-		42F1A434DADF7326AFDD135F /* Support */ = {
+		3103D5BEDD2B8E15FFABF350 /* VaultBreak-iOS */ = {
 			isa = PBXGroup;
 			children = (
-				ED99A825D8C557D626E5C118 /* BrainBreakingTheme.swift */,
-				B3F22ACDADF3E79D391A7CB6 /* Clipboard.swift */,
+				25DD8053CCEF601A231B475C /* VaultBreakiOSApp.swift */,
+				3AE36BB7770AE391E4FF9D6D /* VaultBreakKitExport.swift */,
+				CF47D885586BBC0977D2BAB7 /* Account */,
+				C643D856F02CDA32F5D789EA /* Auth */,
+				41948F06F28AC1FBD1486366 /* Inbox */,
+				CCDEBE512362A77691B74A08 /* Push */,
+				1A8D12C2CE034B3E1AA6826F /* Resources */,
+				BBB22F435E80E392B3F51710 /* Root */,
+				E37E34A2B78FF13F66205092 /* Secrets */,
+				9ED6BB394D53A2040135E71F /* Session */,
 			);
-			path = Support;
+			path = "VaultBreak-iOS";
+			sourceTree = "<group>";
+		};
+		41948F06F28AC1FBD1486366 /* Inbox */ = {
+			isa = PBXGroup;
+			children = (
+				D77978B7E8E0395E01663617 /* InboxDetailView.swift */,
+				BE9DD2656ABF16E5CBDAB830 /* InboxListView.swift */,
+				6BAA9D30B9D8171291BBA7EC /* InboxPendingRouting.swift */,
+				760CD313CAFE8E2B44113C9C /* InboxViewModel.swift */,
+			);
+			path = Inbox;
 			sourceTree = "<group>";
 		};
 		4FF4F3FC539974C590A19CFF /* Resources */ = {
@@ -164,13 +265,26 @@
 			isa = PBXGroup;
 			children = (
 				471241C59EEB2B40EB3A67CF /* ConsoleHandoffsViewModel.swift */,
+				527DCFD6B91BB171B62D49D9 /* ConsoleInboxViewModel.swift */,
+				68FBA319208C7855822CA91B /* ConsoleNavigationModel.swift */,
 				37068D0728ADF651C433A888 /* ConsoleSecretsViewModel.swift */,
 				DDFB24E75C05C5E959E6F525 /* HandoffsListView.swift */,
+				A05937E2F54F9A2CC29739E7 /* InboxDetailView.swift */,
+				ADFEE6A15281222B8BFA4BB7 /* InboxListView.swift */,
+				217A2A92F30BC8A0B0B2309D /* InboxPendingRouting.swift */,
 				19BAA16D28F415A691538BE1 /* MiniConsoleContentView.swift */,
 				345ED106CD2F438EAD723729 /* MiniConsoleWindow.swift */,
 				065D2AD6CAC196AAAFAB1E07 /* SecretsListView.swift */,
 			);
 			path = Console;
+			sourceTree = "<group>";
+		};
+		814059275894E73654D2689F /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				E38BD54EF1D19746852F0C86 /* VaultBreakKit */,
+			);
+			path = Packages;
 			sourceTree = "<group>";
 		};
 		8681A112BB564974D7000ECF /* VaultBreakTests */ = {
@@ -179,10 +293,14 @@
 				ECE4681A3F3C62B62F6437C4 /* APIClientTests.swift */,
 				752392FBBE82E45BB16BEA07 /* AppSessionModelTests.swift */,
 				489A7EBDDD56C89FE7EBBF9A /* ClipboardTests.swift */,
+				83F64A04FA6F9C33B58B40E0 /* ConsoleHandoffsViewModelTests.swift */,
+				1112FFE6519A7524EC96314D /* ConsoleInboxViewModelTests.swift */,
+				578F639D89C01605220FC0C5 /* ConsoleSecretsViewModelTests.swift */,
 				5A5A89B4017FF9E2F6664DF3 /* DeleteAccountModelTests.swift */,
 				D6C936A8351A6C315D7F65DA /* DeviceAuthClientTests.swift */,
 				C1467BC2D7DCF7A88974C607 /* DeviceSignInModelTests.swift */,
 				6A0893AAA35B784A7AF24701 /* HandoffAttentionTests.swift */,
+				719639F9A1A35C6129F6974C /* InboxPendingRoutingTests.swift */,
 				8D5319865E36C63937A54061 /* KeychainSessionStoreTests.swift */,
 				29B0CFAA286E0C1A6E8EDA99 /* LoginItemServiceTests.swift */,
 				8AF9B6E04BDA29852C9E1AFD /* PopoverSecretsViewModelTests.swift */,
@@ -199,34 +317,39 @@
 			isa = PBXGroup;
 			children = (
 				E0B93452B9C886CC8D0271F7 /* VaultBreak.app */,
+				66C5BD1F803DD538FE4C6E39 /* VaultBreakiOS.app */,
+				30B448BE52E17438B1F8EB5C /* VaultBreakiOSTests.xctest */,
 				152A9461F827B590D66D6FBE /* VaultBreakTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		AFB6631BBF9410F6C42B0AE6 /* API */ = {
+		9ED6BB394D53A2040135E71F /* Session */ = {
 			isa = PBXGroup;
 			children = (
-				484CEB3E0382BFA96B5A1F8C /* APIClient.swift */,
-				E530EB4C61CB367734CF8925 /* DeviceAuthClient.swift */,
-				DBF5C8A35F8CD99C1E537818 /* DeviceAuthModels.swift */,
-				AF11F19B564E71F964752DC3 /* Models.swift */,
-				E46698070DC6691EB660E04C /* SecretsAPIClient.swift */,
-				E6EBDF0907928B15D8D7FF3C /* VaultBreakWeb.swift */,
+				D3E566B67A0226AB13478A48 /* AppSessionModel.swift */,
+				6108F135677ACE741CC8FB03 /* VaultBreakURL.swift */,
 			);
-			path = API;
+			path = Session;
 			sourceTree = "<group>";
 		};
 		B35A2EE080D589E18C282C74 /* Session */ = {
 			isa = PBXGroup;
 			children = (
 				020EB5A45B3ADF800E6A869E /* AppSessionModel.swift */,
-				2F39DBAADCE6A87BB7368216 /* KeychainSessionStore.swift */,
-				413DC56CEA65EF571EAE6CA8 /* Session.swift */,
 				69C5226294E378976988ACEC /* SessionDisplay.swift */,
 				24CE239EBC0C8C6A0B9D6DA5 /* VaultBreakURL.swift */,
 			);
 			path = Session;
+			sourceTree = "<group>";
+		};
+		BBB22F435E80E392B3F51710 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				D78F5B3FB7791155ED54990A /* AppNavigationModel.swift */,
+				EDDB4C194B25DEE099B75169 /* RootView.swift */,
+			);
+			path = Root;
 			sourceTree = "<group>";
 		};
 		C15F01C9A9D7C247A3AA3356 /* VaultBreak */ = {
@@ -236,14 +359,13 @@
 				ACAB0EC61472FFAF9D81C1C2 /* Info.plist */,
 				D625A65347D4401B7AB7128C /* VaultBreak.entitlements */,
 				701DBAEF9C6C33915498DEDA /* VaultBreakApp.swift */,
+				55EC0C81F628134CE389A794 /* VaultBreakKitExport.swift */,
 				EDD49FAD50825A39B2532C23 /* VaultBreakMAS.entitlements */,
-				AFB6631BBF9410F6C42B0AE6 /* API */,
 				DF7BA2D4919FDB2E7E6872E2 /* Application */,
 				554EE4CB45FF296D0CE18968 /* Console */,
-				2E55140DCBB7EB1F735ECB14 /* Lock */,
+				DB368174BE49BCE7D58A48FD /* Push */,
 				4FF4F3FC539974C590A19CFF /* Resources */,
 				B35A2EE080D589E18C282C74 /* Session */,
-				42F1A434DADF7326AFDD135F /* Support */,
 				094294C8AC58C309BC124812 /* Tray */,
 			);
 			path = VaultBreak;
@@ -252,10 +374,49 @@
 		C4772A951881FC7660BF48D5 = {
 			isa = PBXGroup;
 			children = (
+				814059275894E73654D2689F /* Packages */,
 				C15F01C9A9D7C247A3AA3356 /* VaultBreak */,
+				3103D5BEDD2B8E15FFABF350 /* VaultBreak-iOS */,
+				E62CF39C93947E690A5A7891 /* VaultBreakiOSTests */,
 				8681A112BB564974D7000ECF /* VaultBreakTests */,
 				92D8E04DC1855DAA4A99BFA8 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		C643D856F02CDA32F5D789EA /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				C10DCC73C8EA9AD4DBBE1FBA /* DeviceSignInModel.swift */,
+				A942786708BC4CB0221755E2 /* SignInView.swift */,
+				FC037AE2319D1153506F7593 /* WebAuthenticationSessionPresenter.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		CCDEBE512362A77691B74A08 /* Push */ = {
+			isa = PBXGroup;
+			children = (
+				7E9B99F52D04DA4F1AFE3270 /* PushRegistrationModel.swift */,
+			);
+			path = Push;
+			sourceTree = "<group>";
+		};
+		CF47D885586BBC0977D2BAB7 /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				5BB29B67D3582F91961532D3 /* AccountView.swift */,
+				D53D5EB30C24B9F20AD87E28 /* AccountViewModel.swift */,
+				5E22E70E0E715AE1761E815F /* DeleteAccountModel.swift */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
+		DB368174BE49BCE7D58A48FD /* Push */ = {
+			isa = PBXGroup;
+			children = (
+				D4CF20D826EEE2F127D67620 /* MacPushRegistrationModel.swift */,
+			);
+			path = Push;
 			sourceTree = "<group>";
 		};
 		DF7BA2D4919FDB2E7E6872E2 /* Application */ = {
@@ -266,6 +427,26 @@
 				856E091BDB7CC761A33BEA46 /* WebAuthenticationSessionPresenter.swift */,
 			);
 			path = Application;
+			sourceTree = "<group>";
+		};
+		E37E34A2B78FF13F66205092 /* Secrets */ = {
+			isa = PBXGroup;
+			children = (
+				704177052A79A01975588266 /* SecretsListView.swift */,
+				CCADCE1B3E268E4A1D898C65 /* SecretsViewModel.swift */,
+			);
+			path = Secrets;
+			sourceTree = "<group>";
+		};
+		E62CF39C93947E690A5A7891 /* VaultBreakiOSTests */ = {
+			isa = PBXGroup;
+			children = (
+				7188D03D1C8337CF28D794CF /* AppNavigationModelTests.swift */,
+				E2E27BADB44DB6C4ED62DFFA /* InboxPendingRoutingTests.swift */,
+				A7FDD71149991D55BDB2CCE8 /* InboxViewModelTests.swift */,
+				632DB4CC0527A69AC60246E7 /* VaultBreakURLParserTests.swift */,
+			);
+			path = VaultBreakiOSTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -289,12 +470,32 @@
 			productReference = 152A9461F827B590D66D6FBE /* VaultBreakTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		1AEAF166B3760642FED24EB4 /* VaultBreakiOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D0DA05169930AAC144AE94FC /* Build configuration list for PBXNativeTarget "VaultBreakiOS" */;
+			buildPhases = (
+				BFCF7755DC1DC304E26D35AC /* Sources */,
+				F04BC0BE004F4E03F43A3A22 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VaultBreakiOS;
+			packageProductDependencies = (
+				1C5661500B552D2DD09DF779 /* VaultBreakKit */,
+			);
+			productName = VaultBreakiOS;
+			productReference = 66C5BD1F803DD538FE4C6E39 /* VaultBreakiOS.app */;
+			productType = "com.apple.product-type.application";
+		};
 		7775D948655184D9991A5923 /* VaultBreak */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E14B830510C4AB07EBA093AF /* Build configuration list for PBXNativeTarget "VaultBreak" */;
 			buildPhases = (
 				0052BF795C8005EDFBFEDB5C /* Sources */,
 				A3726198AD183ACC329B68FA /* Resources */,
+				84BEE2E119D7266F0D5BEF8E /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -302,10 +503,29 @@
 			);
 			name = VaultBreak;
 			packageProductDependencies = (
+				59313EBAC991530D6FA231A2 /* VaultBreakKit */,
 			);
 			productName = VaultBreak;
 			productReference = E0B93452B9C886CC8D0271F7 /* VaultBreak.app */;
 			productType = "com.apple.product-type.application";
+		};
+		96AAE6FAF74BCF69F3BD2266 /* VaultBreakiOSTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 35F71B6A9B8642CDBB9FAB18 /* Build configuration list for PBXNativeTarget "VaultBreakiOSTests" */;
+			buildPhases = (
+				E861B25687BDF58D9F740B28 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6B58C1CB0DA4291ECBE04058 /* PBXTargetDependency */,
+			);
+			name = VaultBreakiOSTests;
+			packageProductDependencies = (
+			);
+			productName = VaultBreakiOSTests;
+			productReference = 30B448BE52E17438B1F8EB5C /* VaultBreakiOSTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -327,6 +547,9 @@
 			);
 			mainGroup = C4772A951881FC7660BF48D5;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1E56E430819870E5168AB993 /* XCLocalSwiftPackageReference "Packages/VaultBreakKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 92D8E04DC1855DAA4A99BFA8 /* Products */;
 			projectDirPath = "";
@@ -334,6 +557,8 @@
 			targets = (
 				7775D948655184D9991A5923 /* VaultBreak */,
 				185E4B68D14EDD93853BA79F /* VaultBreakTests */,
+				1AEAF166B3760642FED24EB4 /* VaultBreakiOS */,
+				96AAE6FAF74BCF69F3BD2266 /* VaultBreakiOSTests */,
 			);
 		};
 /* End PBXProject section */
@@ -355,35 +580,31 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				13EC8E30D9308236FA0595FF /* APIClient.swift in Sources */,
 				29D61C1057BE53B71DA5E028 /* AppSessionModel.swift in Sources */,
-				247F7340B9C9136585493044 /* BrainBreakingTheme.swift in Sources */,
-				701828197AF19C87EAD6CF94 /* Clipboard.swift in Sources */,
 				CC630FC708E6031A4C6D5131 /* ConsoleHandoffsViewModel.swift in Sources */,
+				C3906B8398124ADB2404D3CB /* ConsoleInboxViewModel.swift in Sources */,
+				2FE8D17A62AA859E49AB05D8 /* ConsoleNavigationModel.swift in Sources */,
 				830735948930BBFB3F9A717A /* ConsoleSecretsViewModel.swift in Sources */,
 				8C67698EA32A2D60074624CA /* DeleteAccountModel.swift in Sources */,
-				144C6D3BB74A39048EF0F44D /* DeviceAuthClient.swift in Sources */,
-				CDCB1281798140690146F87C /* DeviceAuthModels.swift in Sources */,
 				2A377F52CF69EBF7092A14C4 /* DeviceSignInModel.swift in Sources */,
 				9ADB46AB6404385CD48A523E /* HandoffAttention.swift in Sources */,
 				12B88FF0D1266DB84354B5F7 /* HandoffsListView.swift in Sources */,
-				10833661D4CD37422C7CEA08 /* KeychainSessionStore.swift in Sources */,
+				21720E9FA8E3237149B283FF /* InboxDetailView.swift in Sources */,
+				A7E3028CB858C63263EED0FD /* InboxListView.swift in Sources */,
+				45C1D98658243D5B7F95D521 /* InboxPendingRouting.swift in Sources */,
 				AAF8103488EB6C78B42D51CA /* LoginItemService.swift in Sources */,
+				96210011FED7F08BED7F01FF /* MacPushRegistrationModel.swift in Sources */,
 				F37E73CB51BAA7369128714D /* MenuBarContentView.swift in Sources */,
 				FF52134E08901EB82132B69A /* MiniConsoleContentView.swift in Sources */,
 				C5CA068ABE837731B4D51108 /* MiniConsoleWindow.swift in Sources */,
-				C16020EBAFF9258A8AC3446B /* Models.swift in Sources */,
 				A676F231C1E61E767528AEE2 /* PopoverSecretsViewModel.swift in Sources */,
 				48533A3353CE23C85B2C22E2 /* PopoverView.swift in Sources */,
-				3294EA4811A3466BD875B938 /* SecretsAPIClient.swift in Sources */,
 				35793305FE1A6B48BF3837C4 /* SecretsListView.swift in Sources */,
-				3055D2386FF2F63CE2131442 /* Session.swift in Sources */,
 				5A0B880E3A5EE764D3E76304 /* SessionDisplay.swift in Sources */,
 				1784C4A5907A32F05029286B /* VaultBreakApp.swift in Sources */,
 				38D9F52E22E7760A0742CB03 /* VaultBreakAppDelegate.swift in Sources */,
+				6310B5A7AB4D24F284A93B17 /* VaultBreakKitExport.swift in Sources */,
 				E351BAD9ED34C206CA04C479 /* VaultBreakURL.swift in Sources */,
-				F5ACFB737A67FB670F2507E8 /* VaultBreakWeb.swift in Sources */,
-				80240FB00BC4C64018C88726 /* VaultLockState.swift in Sources */,
 				6CCBC85EF7CBE273E053EDBC /* WebAuthenticationSessionPresenter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -395,10 +616,14 @@
 				3803CC1776CB5B443EE50090 /* APIClientTests.swift in Sources */,
 				2FD0637034C8335BC7F5456E /* AppSessionModelTests.swift in Sources */,
 				F1932B9C3A5216D23F564F90 /* ClipboardTests.swift in Sources */,
+				0D9C9C00CA1C3E5976CA17FA /* ConsoleHandoffsViewModelTests.swift in Sources */,
+				3C2DA621DAF6382535C2BEEE /* ConsoleInboxViewModelTests.swift in Sources */,
+				7E6856F37C21A93978103EE1 /* ConsoleSecretsViewModelTests.swift in Sources */,
 				AEC33F0A257665F4AAE116D6 /* DeleteAccountModelTests.swift in Sources */,
 				DAB62F04AB5F83FFB72E540C /* DeviceAuthClientTests.swift in Sources */,
 				2FEB60C3E989EA076206C01C /* DeviceSignInModelTests.swift in Sources */,
 				AC3D4CD63DAEC5358A9FA34C /* HandoffAttentionTests.swift in Sources */,
+				B4E3C75E578CA1899E3615D4 /* InboxPendingRoutingTests.swift in Sources */,
 				64191637642B9E290BA936C8 /* KeychainSessionStoreTests.swift in Sources */,
 				7C8CB50DBF49A5B54DCB60A0 /* LoginItemServiceTests.swift in Sources */,
 				03CA5AF2D0B6BE722B9471DD /* PopoverSecretsViewModelTests.swift in Sources */,
@@ -410,9 +635,51 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BFCF7755DC1DC304E26D35AC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2CAC6090B3FBDA8A7E615D3D /* AccountView.swift in Sources */,
+				61654C01A21D6D97B4F46787 /* AccountViewModel.swift in Sources */,
+				30F76E15ABA0F7C46A6F60B2 /* AppNavigationModel.swift in Sources */,
+				9F603A61C211506400BDFE14 /* AppSessionModel.swift in Sources */,
+				52E7683DF39B5005C489681F /* DeleteAccountModel.swift in Sources */,
+				833A336327BC8BDDEC063A9F /* DeviceSignInModel.swift in Sources */,
+				8959BDF6C93D52485A6DECFD /* InboxDetailView.swift in Sources */,
+				B7C327FB709A0E5B5316A87B /* InboxListView.swift in Sources */,
+				2E74DF1B4ECB200B2ECBF6EF /* InboxPendingRouting.swift in Sources */,
+				3F690D22C30C57DE5C89E588 /* InboxViewModel.swift in Sources */,
+				D56684C403DC9D745129A349 /* PushRegistrationModel.swift in Sources */,
+				A38D37F2DBE973873EDFAE17 /* RootView.swift in Sources */,
+				1A4CEAECE32351559BB71228 /* SecretsListView.swift in Sources */,
+				5164D9AAF41CA7699E68311A /* SecretsViewModel.swift in Sources */,
+				B0A4C2A4866D519BBF919310 /* SignInView.swift in Sources */,
+				8A0A77245AB722CBE15CC1E6 /* VaultBreakKitExport.swift in Sources */,
+				82184BA68CF5CFB18BCC6EB2 /* VaultBreakURL.swift in Sources */,
+				286FC8480B53CD9A5B6609E5 /* VaultBreakiOSApp.swift in Sources */,
+				D2B9E7022DEF2504CE49423C /* WebAuthenticationSessionPresenter.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E861B25687BDF58D9F740B28 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CAADD7BFA8C47DACB35FC672 /* AppNavigationModelTests.swift in Sources */,
+				6C5C841AAFA234968E8BD231 /* InboxPendingRoutingTests.swift in Sources */,
+				17A3DD860C7FB688E456D4B7 /* InboxViewModelTests.swift in Sources */,
+				B17BF67F2EE722EB48DC6456 /* VaultBreakURLParserTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		6B58C1CB0DA4291ECBE04058 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1AEAF166B3760642FED24EB4 /* VaultBreakiOS */;
+			targetProxy = 37835C9E7557B525968F1595 /* PBXContainerItemProxy */;
+		};
 		81F064B89B5AD0C0AA48EFF1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 7775D948655184D9991A5923 /* VaultBreak */;
@@ -421,6 +688,66 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		09EA67DA5DD25A57DE922452 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VaultBreakiOS.app/VaultBreakiOS";
+			};
+			name = Release;
+		};
+		263B37897D06CC36DC4DC1A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "VaultBreak uses Face ID or your device passcode to unlock the secret list.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak.ios;
+				PRODUCT_NAME = VaultBreakiOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		268B25524ECC8E17E028555B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VaultBreakiOS.app/VaultBreakiOS";
+			};
+			name = Debug;
+		};
 		4164BA7E630DF900A57A617F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -456,6 +783,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak;
 				PRODUCT_NAME = VaultBreak;
@@ -510,11 +838,11 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
@@ -536,6 +864,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak;
 				PRODUCT_NAME = VaultBreak;
@@ -595,17 +924,43 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.9;
 			};
 			name = Debug;
+		};
+		7D4DDEFCBBFAF9961E5F73D2 /* ReleaseMAS */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "VaultBreak uses Face ID or your device passcode to unlock the secret list.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak.ios;
+				PRODUCT_NAME = VaultBreakiOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = ReleaseMAS;
 		};
 		7FA5F86E506C57F8A1FCFA66 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -623,6 +978,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak;
 				PRODUCT_NAME = VaultBreak;
@@ -693,14 +1049,57 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		C771264D1A9B91872F4BE806 /* ReleaseMAS */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VaultBreakiOS.app/VaultBreakiOS";
+			};
+			name = ReleaseMAS;
+		};
+		DD86C48CB032475BDE426066 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOSRelease.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "VaultBreak uses Face ID or your device passcode to unlock the secret list.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak.ios;
+				PRODUCT_NAME = VaultBreakiOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -734,12 +1133,32 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		35F71B6A9B8642CDBB9FAB18 /* Build configuration list for PBXNativeTarget "VaultBreakiOSTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				268B25524ECC8E17E028555B /* Debug */,
+				09EA67DA5DD25A57DE922452 /* Release */,
+				C771264D1A9B91872F4BE806 /* ReleaseMAS */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		4868B30A4EACE7D017534D43 /* Build configuration list for PBXNativeTarget "VaultBreakTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4164BA7E630DF900A57A617F /* Debug */,
 				EB8AFA62D4730EBBBD6C7E99 /* Release */,
 				BA331814741CEE86B3213BDF /* ReleaseMAS */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D0DA05169930AAC144AE94FC /* Build configuration list for PBXNativeTarget "VaultBreakiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				263B37897D06CC36DC4DC1A0 /* Debug */,
+				DD86C48CB032475BDE426066 /* Release */,
+				7D4DDEFCBBFAF9961E5F73D2 /* ReleaseMAS */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -755,6 +1174,24 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		1E56E430819870E5168AB993 /* XCLocalSwiftPackageReference "Packages/VaultBreakKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/VaultBreakKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1C5661500B552D2DD09DF779 /* VaultBreakKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VaultBreakKit;
+		};
+		59313EBAC991530D6FA231A2 /* VaultBreakKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VaultBreakKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 69359044EC4CB15B3CDF6D83 /* Project object */;
 }

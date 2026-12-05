@@ -95,16 +95,24 @@ struct SecretsListView: View {
                     .font(.caption)
                     .foregroundStyle(.red)
             }
+            if let copyError = viewModel.copyError {
+                Text(copyError)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+
+            TextField("Search secrets", text: $viewModel.searchText)
+                .textFieldStyle(.roundedBorder)
 
             if viewModel.isLoading && viewModel.secrets.isEmpty {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if viewModel.secrets.isEmpty {
-                Text("No secrets yet")
+            } else if viewModel.filteredSecrets.isEmpty {
+                Text(viewModel.secrets.isEmpty ? "No secrets yet" : "No matching secrets")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Table(viewModel.secrets) {
+                Table(viewModel.filteredSecrets) {
                     TableColumn("Name") { secret in
                         Text(secret.name)
                     }
@@ -114,6 +122,17 @@ struct SecretsListView: View {
                     }
                     TableColumn("") { secret in
                         HStack {
+                            Button {
+                                Task { await viewModel.copySecret(id: secret.id) }
+                            } label: {
+                                Label(
+                                    viewModel.copiedSecretID == secret.id ? "Copied" : "Copy",
+                                    systemImage: viewModel.copiedSecretID == secret.id
+                                        ? "checkmark.circle.fill"
+                                        : "doc.on.doc"
+                                )
+                            }
+                            .disabled(viewModel.isSaving || viewModel.isLoading)
                             Button("Edit") {
                                 secretToEdit = secret
                             }
@@ -124,7 +143,7 @@ struct SecretsListView: View {
                             .disabled(viewModel.isSaving)
                         }
                     }
-                    .width(120)
+                    .width(200)
                 }
             }
         }

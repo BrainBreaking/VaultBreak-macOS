@@ -152,6 +152,7 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
                 handoff: sampleHandoff(),
                 retrieveToken: "tok",
                 retrieveURL: retrieveURL,
+                delivery: "link",
                 emailSent: true
             )
         )
@@ -169,6 +170,35 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         XCTAssertTrue(ok)
         XCTAssertEqual(client.lastCreateRecipientEmail, "partner@example.com")
         XCTAssertEqual(viewModel.lastCreatedEmailNote, "Link emailed to partner@example.com.")
+        XCTAssertEqual(viewModel.lastCreatedDeliveryBadge, "Link / email")
+    }
+
+    func testCreateHandoffAppDeliverySetsBadge() async {
+        let client = CreateMockHandoffsClient()
+        client.createResult = .success(
+            CreateHandoffResult(
+                handoff: sampleHandoff(),
+                retrieveToken: "tok",
+                retrieveURL: URL(string: "https://vault.example.com/h/tok")!,
+                delivery: "app",
+                recipientMatched: true,
+                emailSent: false,
+                emailReason: "app delivery"
+            )
+        )
+        client.listResult = .success([sampleHandoff()])
+
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let ok = await viewModel.createHandoff(
+            title: "Share",
+            secretID: "sec-1",
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: "member@example.com"
+        )
+
+        XCTAssertTrue(ok)
+        XCTAssertEqual(viewModel.lastCreatedDeliveryBadge, "Delivered in app")
     }
 
     func testCreateHandoffInvalidEmailDoesNotCallAPI() async {

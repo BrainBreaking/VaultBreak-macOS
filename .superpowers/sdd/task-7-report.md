@@ -1,41 +1,46 @@
-# Task 7 report — Session + Keychain reader (CLI shared blob)
+# Task 7 Report — Secrets search / reveal / copy parity
 
-**Status:** DONE  
-**Date:** 2026-10-12  
-**Commit:** `6a2da2d3b1ead2be3f258296cce28dfcea7af0ed`  
-**Repo:** `/Users/arianthox/Workspace/BrainBreaking/VaultBreak-macOS` (`main`)
+**Status:** Complete (no commit per instruction)
 
-## Scope
+## Summary
 
-Read the same Keychain JSON blob as `vaultbreak-cli` (go-keyring): service `com.brainbreaking.vaultbreak`, account `session`. Decode with ISO8601 dates; expose load/clear for future menu bar UI.
+Extended the Mac mini-console secrets surface to match tray popover and iOS: case-insensitive name search, reveal→copy via API, timed clipboard clear through Kit `ClipboardClearService`, and generic copy errors that do not echo secret plaintext.
 
-## Deliverables
+## Files changed
 
-| Artifact | Notes |
-|----------|--------|
-| `VaultBreak/Session/Session.swift` | Codable fields: `version`, `apiUrl`, `token`, optional `email`, `memberId`, `updatedAt` (camelCase keys match Go JSON) |
-| `VaultBreak/Session/KeychainSessionStore.swift` | `KeychainSessionStore` + `KeychainSessionDataSource` / `SystemKeychainSessionDataSource`; load via `SecItemCopyMatching`, clear via `SecItemDelete` + `kSecMatchLimitAll` |
-| `VaultBreakTests/SessionCodecTests.swift` | Fixture decode, default version, unsupported version rejection |
-| `VaultBreakTests/KeychainSessionStoreTests.swift` | Mock data source tests + system data source smoke (no write-to-keychain integration) |
-| `project.yml` | `VaultBreakTests` target, `TEST_HOST` / `BUNDLE_LOADER`, scheme test action |
+| Path | Change |
+|------|--------|
+| `VaultBreak/Console/ConsoleSecretsViewModel.swift` | `searchText`, `filteredSecrets`, `copySecret`, `copyError`, injectable clipboard |
+| `VaultBreak/Console/SecretsListView.swift` | Search field, filtered table, Copy/Copied row actions, error caption |
+| `VaultBreakTests/ConsoleSecretsViewModelTests.swift` | New — filter + copy error tests |
+| `VaultBreakTests/PopoverSecretsViewModelTests.swift` | Added empty-search + copy-failure plaintext guard |
+| `VaultBreak.xcodeproj/project.pbxproj` | Regenerated via `xcodegen generate` (includes new test file) |
 
-## Verification
+## Parity audit
 
-```bash
-cd /Users/arianthox/Workspace/BrainBreaking/VaultBreak-macOS
-xcodegen generate
-xcodebuild test -scheme VaultBreak -destination 'platform=macOS'
+| Surface | Search | Copy + timed clear | Error sanitization |
+|---------|--------|--------------------|--------------------|
+| iOS `SecretsViewModel` | Already present | Already present | Already present |
+| Mac `PopoverSecretsViewModel` | Already present | Already present | Already present |
+| Mac `ConsoleSecretsViewModel` | **Added** | **Added** | **Added** |
+
+No iOS code changes required for this task.
+
+## Tests
+
+```text
+xcodebuild test -scheme VaultBreak -destination 'platform=macOS' -only-testing:VaultBreakTests
+→ TEST SUCCEEDED — 147 tests, 0 failures
 ```
 
-**Result:** exit 0 — **8 tests**, 0 failures (`KeychainSessionStoreTests` 5, `SessionCodecTests` 3).
+Relevant cases: `ConsoleSecretsViewModelTests` (filter empty/whitespace/case-insensitive; copy failure → `Copy failed` without leaked value; not signed in). `PopoverSecretsViewModelTests` (empty search; copy failure without plaintext).
 
-## Self-review
+## Manual verification (not automated)
 
-- **Contract:** Verified against CLI session shape (token + apiUrl), not OAuth-style `accessToken`/`refreshToken` names from an early brief; JSON keys are camelCase as stored by Go.
-- **Keychain read:** Dropped `kSecUseAuthenticationUIFail` on copy match so reads succeed when CLI has already unlocked the item; nil on missing/malformed data is intentional.
-- **Tests:** Real keychain round-trip avoided after duplicate-item / attribute mismatch with go-keyring; protocol injection keeps CI deterministic.
-- **Risk:** UI auth prompts possible on some macOS states when loading — acceptable for Task 7 reader-only scope; Task 8+ may need access group or ACL alignment with CLI.
+- **~30s clipboard clear:** Kit default is 30 seconds. CI does not wait on clipboard; verify once on Mac (copy a secret, paste immediately, wait ~30s, paste again — should be empty or stale per OS).
+- **Console lock:** Popover clears loaded secrets on lock; console list does not yet mirror `clearLoadedSecrets` — out of Task 7 scope unless design mandates it.
 
-## Out of scope
+## Concerns
 
-Menu bar signed-in state, deep link handling, token refresh — Task 8+.
+- `project.pbxproj` drift: run `xcodegen generate` after adding tests under `VaultBreakTests/`.
+- Clipboard timing is environment-dependent; document in QA, do not assert in XCTest.

@@ -1,0 +1,23 @@
+appId: com.brainbreaking.vaultbreak.ios
+---
+# Precondition: Simulator signed in to VaultBreak (not Sign In screen).
+# Face ID enrolled in Simulator (Features → Face ID → Enrolled) if vault starts locked.
+- launchApp
+- runFlow:
+    when:
+      visible:
+        id: secrets.locked
+    commands:
+      - tapOn:
+          id: secrets.unlock
+      # While LA prompt is visible: Simulator → Features → Face ID → Matching Face
+      - extendedWaitUntil:
+          visible:
+            id: secrets.list
+          timeout: 15000
+- assertVisible:
+    id: secrets.list
+- tapOn:
+    id: tab.inbox
+- assertVisible:
+    id: inbox.list

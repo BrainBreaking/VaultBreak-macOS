@@ -6,6 +6,8 @@ enum ApplicationURLHandler {
 }
 
 final class VaultBreakAppDelegate: NSObject, NSApplicationDelegate {
+    weak var pushModel: MacPushRegistrationModel?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         Task { @MainActor in
@@ -18,6 +20,18 @@ final class VaultBreakAppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor in
                 ApplicationURLHandler.onOpenURL?(url)
             }
+        }
+    }
+
+    func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Task { @MainActor in
+            pushModel?.didRegister(deviceToken: deviceToken)
+        }
+    }
+
+    func application(_ application: NSApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        Task { @MainActor in
+            pushModel?.didFailToRegister(error: error)
         }
     }
 }

@@ -83,7 +83,9 @@ final class DeviceSignInModel: ObservableObject {
             guard gen == generation else { return }
             state = .waiting(userCode: code.userCode)
             let target = code.verificationUriComplete ?? code.verificationUri
-            guard let url = URL(string: target), url.scheme?.lowercased() == "https" else {
+            guard let url = URL(string: target),
+                  VaultBreakWeb.isAllowedDeviceVerificationURL(url)
+            else {
                 throw WebAuthenticationSessionStartError.couldNotStart
             }
             authentication = try authenticator.start(

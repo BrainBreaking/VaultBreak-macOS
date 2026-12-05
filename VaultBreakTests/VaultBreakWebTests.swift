@@ -31,6 +31,31 @@ final class VaultBreakWebTests: XCTestCase {
         }
     }
 
+    func testIsAllowedDeviceVerificationURLAcceptsHTTPSAndDebugLoopbackHTTP() {
+        XCTAssertTrue(
+            VaultBreakWeb.isAllowedDeviceVerificationURL(
+                URL(string: "https://vault.brainbreaking.com/device/approve")!
+            )
+        )
+        #if DEBUG
+        XCTAssertTrue(
+            VaultBreakWeb.isAllowedDeviceVerificationURL(
+                URL(string: "http://localhost:3000/device/approve?code=ABCD")!
+            )
+        )
+        XCTAssertTrue(
+            VaultBreakWeb.isAllowedDeviceVerificationURL(
+                URL(string: "http://127.0.0.1:3000/device/approve")!
+            )
+        )
+        XCTAssertFalse(
+            VaultBreakWeb.isAllowedDeviceVerificationURL(
+                URL(string: "http://evil.example/device")!
+            )
+        )
+        #endif
+    }
+
     func testResolvedBaseURLRejectsUnsafeOrNonOriginValues() {
         let rejected = [
             "http://preview.vercel.app",

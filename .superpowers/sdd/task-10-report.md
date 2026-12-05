@@ -1,40 +1,34 @@
-# Task 10 report — Popover UI (search, copy, clipboard clear)
+# Task 10 report — Phase 3 Maestro + device QA
 
-## Summary
+**Brief:** `VaultBreak/.superpowers/sdd/task-10-brief.md`  
+**Date:** 2026-12-04 | **Commits:** none
 
-Signed-in menu bar window shows a searchable secret list (names only), Copy fetches value via API, writes pasteboard, and schedules clipboard clear after 30 seconds. Rescheduling on repeat copy cancels the prior clear timer.
+## Deliverables
 
-## Files
+| Artifact | Path |
+|----------|------|
+| Launch smoke | `maestro/smoke-launch.yaml` |
+| Inbox smoke | `maestro/smoke-inbox.yaml` |
+| Sim helper (manual) | `maestro/scripts/sim-faceid-enroll-and-match.sh` |
+| Maestro docs | `maestro/README.md` |
+| Device checklist | `docs/device-qa-checklist-v2.md` |
 
-| Path | Role |
-|------|------|
-| `VaultBreak/Support/Clipboard.swift` | Pasteboard + scheduler abstractions; `ClipboardClearService` |
-| `VaultBreak/API/SecretsAPIClient.swift` | Testable protocol over list/get |
-| `VaultBreak/Tray/PopoverSecretsViewModel.swift` | Load, filter, copy, copied feedback |
-| `VaultBreak/Tray/PopoverView.swift` | Search field + list UI |
-| `VaultBreak/Tray/MenuBarContentView.swift` | Wires VM; signed-in vs signed-out |
-| `VaultBreakTests/ClipboardTests.swift` | Clipboard service + mock scheduler |
-| `VaultBreakTests/PopoverSecretsViewModelTests.swift` | VM with mock API client |
+## Accessibility identifiers
 
-## Security / UX
+`secrets.list`, `secrets.locked`, `secrets.unlock`, `tab.secrets`, `tab.inbox`, `inbox.list`, `inbox.detail`, `inbox.detail.import` — SwiftUI in `RootView`, `SecretsListView`, `InboxListView`, `InboxDetailView`.
 
-- List cells show secret **names** only; values never rendered in the list.
-- Copy path uses `getSecret` only at copy time; brief “Copied” label on row (no value shown).
-- No logging of secret values or tokens.
-- Unauthorized API errors surface user message; `AppSessionModel.makeAPIClient()` `onUnauthorized` clears session (Task 9).
+## Maestro run (honest)
 
-## Tests
+| Item | Value |
+|------|--------|
+| Maestro | 2.6.1 (`~/.maestro/bin/maestro`) |
+| Simulator | iPhone 17, UDID `524C4584-C75A-447D-9DF5-DB0915B1531A` |
+| Latest | **FAIL** `2026-12-04_002209` → `secrets.list` not visible within 15s after `secrets.unlock` |
+| Note | Inline `runScript` bash failed (GraalJS); removed from flow |
+| `smoke-inbox.yaml` | Not executed (depends on launch + handoff data) |
 
-```bash
-xcodegen generate && xcodebuild test -scheme VaultBreak -destination 'platform=macOS'
-```
+**Precondition:** Manual Simulator → Face ID → Matching Face when LA prompt appears.
 
-**26 tests**, 0 failures (ClipboardTests + PopoverSecretsViewModelTests + existing suites).
+## Physical QA (Step 5)
 
-## Commit
-
-`feat(tray): search secrets and copy with timed clipboard clear` — see `git log -1 --oneline` on main.
-
-## Manual test (headless / CI)
-
-Popover UI requires signed-in session and live API; verify manually on device: sign in, open menu bar window, search, Copy, confirm pasteboard clears ~30s later.
+Not run on physical iPhone + Mac — checklist boxes left unchecked; see `docs/device-qa-checklist-v2.md`.

@@ -7,11 +7,14 @@ options:
   bundleIdPrefix: com.brainbreaking
   deploymentTarget:
     macOS: "13.0"
+    iOS: "17.0"
   createIntermediateGroups: true
+packages:
+  VaultBreakKit:
+    path: Packages/VaultBreakKit
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    MACOSX_DEPLOYMENT_TARGET: "13.0"
     GENERATE_INFOPLIST_FILE: YES
 targets:
   VaultBreak:
@@ -19,12 +22,15 @@ targets:
     platform: macOS
     sources:
       - VaultBreak
+    dependencies:
+      - package: VaultBreakKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.vaultbreak
         PRODUCT_NAME: VaultBreak
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "3"
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: VaultBreak/Info.plist
         INFOPLIST_KEY_LSUIElement: YES
@@ -43,8 +49,6 @@ targets:
     platform: macOS
     sources:
       - path: VaultBreakTests
-        excludes:
-          - ConsoleHandoffsViewModelTests.swift
     dependencies:
       - target: VaultBreak
     settings:
@@ -52,6 +56,48 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.vaultbreak.tests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/VaultBreak.app/Contents/MacOS/VaultBreak"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  VaultBreakiOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: VaultBreak-iOS
+        excludes:
+          - "**/*.md"
+    dependencies:
+      - package: VaultBreakKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.vaultbreak.ios
+        PRODUCT_NAME: VaultBreakiOS
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: VaultBreak-iOS/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VaultBreak-iOS/Resources/VaultBreakiOS.entitlements
+        INFOPLIST_KEY_CFBundleDisplayName: VaultBreak
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "VaultBreak uses Face ID or your device passcode to unlock the secret list."
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: VaultBreak-iOS/Resources/VaultBreakiOS.entitlements
+        Release:
+          CODE_SIGN_ENTITLEMENTS: VaultBreak-iOS/Resources/VaultBreakiOSRelease.entitlements
+  VaultBreakiOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: VaultBreakiOSTests
+    dependencies:
+      - target: VaultBreakiOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.vaultbreak.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/VaultBreakiOS.app/VaultBreakiOS"
         BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
   VaultBreak:
@@ -69,3 +115,13 @@ schemes:
         VaultBreak: all
     archive:
       config: ReleaseMAS
+  VaultBreakiOS:
+    build:
+      targets:
+        VaultBreakiOS: all
+        VaultBreakiOSTests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - VaultBreakiOSTests
+      config: Debug
