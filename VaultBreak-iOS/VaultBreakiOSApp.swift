@@ -5,9 +5,24 @@ import UserNotifications
 struct VaultBreakiOSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var sessionModel = AppSessionModel()
-    @StateObject private var lockState = VaultLockState()
+    @StateObject private var lockState: VaultLockState
     @StateObject private var pushModel = PushRegistrationModel()
     @StateObject private var navigation = AppNavigationModel()
+
+    init() {
+        #if DEBUG
+        let envUnlock = ProcessInfo.processInfo.environment["VAULTBREAK_MAESTRO_UNLOCK"] == "1"
+        // Maestro `launchApp.arguments` → `-VAULTBREAK_MAESTRO_UNLOCK` (+ optional value)
+        let argUnlock = ProcessInfo.processInfo.arguments.contains("-VAULTBREAK_MAESTRO_UNLOCK")
+        if envUnlock || argUnlock {
+            _lockState = StateObject(wrappedValue: VaultLockState(authenticator: AlwaysAllowLocalAuthenticator()))
+        } else {
+            _lockState = StateObject(wrappedValue: VaultLockState())
+        }
+        #else
+        _lockState = StateObject(wrappedValue: VaultLockState())
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {

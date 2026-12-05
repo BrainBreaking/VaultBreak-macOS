@@ -22,11 +22,11 @@ Use on **physical iPhone** and **Mac** where noted. Check when verified; leave u
 
 ## Automation
 
-- [ ] **Maestro `smoke-launch.yaml`** — PASS on signed-in simulator (see `maestro/README` or task report).
-- [ ] **Maestro `smoke-inbox.yaml`** — PASS when at least one handoff exists in inbox.
+- [x] **Maestro `smoke-launch.yaml`** — PASS on signed-in simulator (see `maestro/README` or task report).
+- [x] **Maestro `smoke-inbox.yaml`** — PASS when at least one handoff exists in inbox.
 
 ## Notes
 
 | Date | Tester | Device(s) | Result summary |
 |------|--------|-----------|----------------|
-|      |        |           |                |
+| 2026-12-04 | agent (Cursor) | iPhone 17 sim (iOS 27.0) | Maestro launch + inbox PASS with Debug `-VAULTBREAK_MAESTRO_UNLOCK` (host has no Simulator.app Face ID menu). Physical iPhone/Mac push/UL/lock + APNs still HITL. |

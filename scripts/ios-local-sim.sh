@@ -34,6 +34,7 @@ xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 xcrun simctl install "$UDID" "$APP"
 # simctl only forwards env vars prefixed with SIMCTL_CHILD_
 SIMCTL_CHILD_VAULTBREAK_API_BASE_URL="$API_BASE" \
+SIMCTL_CHILD_VAULTBREAK_MAESTRO_UNLOCK="${VAULTBREAK_MAESTRO_UNLOCK:-}" \
   xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" >/dev/null
 
 echo "Launched. In the app: Account → Sign out (if needed) → Sign in."

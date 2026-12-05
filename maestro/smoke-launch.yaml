@@ -1,8 +1,10 @@
 appId: com.brainbreaking.vaultbreak.ios
 ---
 # Precondition: Simulator signed in to VaultBreak (not Sign In screen).
-# Face ID enrolled in Simulator (Features → Face ID → Enrolled) if vault starts locked.
-- launchApp
+# Debug: launch argument enables AlwaysAllow unlock (no Simulator.app Face ID menu required).
+- launchApp:
+    arguments:
+      VAULTBREAK_MAESTRO_UNLOCK: "1"
 - runFlow:
     when:
       visible:
@@ -10,7 +12,6 @@ appId: com.brainbreaking.vaultbreak.ios
     commands:
       - tapOn:
           id: secrets.unlock
-      # While LA prompt is visible: Simulator → Features → Face ID → Matching Face
       - extendedWaitUntil:
           visible:
             id: secrets.list
