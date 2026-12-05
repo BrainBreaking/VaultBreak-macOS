@@ -70,6 +70,7 @@
 		C5CA068ABE837731B4D51108 /* MiniConsoleWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345ED106CD2F438EAD723729 /* MiniConsoleWindow.swift */; };
 		CAADD7BFA8C47DACB35FC672 /* AppNavigationModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7188D03D1C8337CF28D794CF /* AppNavigationModelTests.swift */; };
 		CC630FC708E6031A4C6D5131 /* ConsoleHandoffsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 471241C59EEB2B40EB3A67CF /* ConsoleHandoffsViewModel.swift */; };
+		F1A2B3C4D5E678901234ABCD /* CreateHandoffSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F8E7D6C5B4A39281706F5E /* CreateHandoffSheet.swift */; };
 		D2B9E7022DEF2504CE49423C /* WebAuthenticationSessionPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC037AE2319D1153506F7593 /* WebAuthenticationSessionPresenter.swift */; };
 		D56684C403DC9D745129A349 /* PushRegistrationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E9B99F52D04DA4F1AFE3270 /* PushRegistrationModel.swift */; };
 		DAB62F04AB5F83FFB72E540C /* DeviceAuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C936A8351A6C315D7F65DA /* DeviceAuthClientTests.swift */; };
@@ -123,6 +124,7 @@
 		42B75459FB21B0E6AB33D69D /* VaultBreakiOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VaultBreakiOS.entitlements; sourceTree = "<group>"; };
 		4452A471EE209C3B97D1DC57 /* LoginItemService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemService.swift; sourceTree = "<group>"; };
 		471241C59EEB2B40EB3A67CF /* ConsoleHandoffsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleHandoffsViewModel.swift; sourceTree = "<group>"; };
+		E9F8E7D6C5B4A39281706F5E /* CreateHandoffSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateHandoffSheet.swift; sourceTree = "<group>"; };
 		489A7EBDDD56C89FE7EBBF9A /* ClipboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardTests.swift; sourceTree = "<group>"; };
 		527DCFD6B91BB171B62D49D9 /* ConsoleInboxViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleInboxViewModel.swift; sourceTree = "<group>"; };
 		55EC0C81F628134CE389A794 /* VaultBreakKitExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultBreakKitExport.swift; sourceTree = "<group>"; };
@@ -265,6 +267,7 @@
 			isa = PBXGroup;
 			children = (
 				471241C59EEB2B40EB3A67CF /* ConsoleHandoffsViewModel.swift */,
+				E9F8E7D6C5B4A39281706F5E /* CreateHandoffSheet.swift */,
 				527DCFD6B91BB171B62D49D9 /* ConsoleInboxViewModel.swift */,
 				68FBA319208C7855822CA91B /* ConsoleNavigationModel.swift */,
 				37068D0728ADF651C433A888 /* ConsoleSecretsViewModel.swift */,
@@ -582,6 +585,7 @@
 			files = (
 				29D61C1057BE53B71DA5E028 /* AppSessionModel.swift in Sources */,
 				CC630FC708E6031A4C6D5131 /* ConsoleHandoffsViewModel.swift in Sources */,
+				F1A2B3C4D5E678901234ABCD /* CreateHandoffSheet.swift in Sources */,
 				C3906B8398124ADB2404D3CB /* ConsoleInboxViewModel.swift in Sources */,
 				2FE8D17A62AA859E49AB05D8 /* ConsoleNavigationModel.swift in Sources */,
 				830735948930BBFB3F9A717A /* ConsoleSecretsViewModel.swift in Sources */,
