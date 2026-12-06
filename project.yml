@@ -29,7 +29,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.vaultbreak
         PRODUCT_NAME: VaultBreak
         MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "3"
+        CURRENT_PROJECT_VERSION: "4"
         MACOSX_DEPLOYMENT_TARGET: "13.0"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: VaultBreak/Info.plist
@@ -41,6 +41,8 @@ targets:
           CODE_SIGN_ENTITLEMENTS: VaultBreak/VaultBreak.entitlements
         ReleaseMAS:
           CODE_SIGN_ENTITLEMENTS: VaultBreak/VaultBreakMAS.entitlements
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 647LMXX4U7
           ENABLE_APP_SANDBOX: YES
           ENABLE_HARDENED_RUNTIME: YES
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_STORE"
@@ -86,6 +88,8 @@ targets:
           CODE_SIGN_ENTITLEMENTS: VaultBreak-iOS/Resources/VaultBreakiOS.entitlements
         Release:
           CODE_SIGN_ENTITLEMENTS: VaultBreak-iOS/Resources/VaultBreakiOSRelease.entitlements
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 647LMXX4U7
   VaultBreakiOSTests:
     type: bundle.unit-test
     platform: iOS
@@ -125,3 +129,5 @@ schemes:
       targets:
         - VaultBreakiOSTests
       config: Debug
+    archive:
+      config: Release
