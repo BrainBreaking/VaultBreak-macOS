@@ -160,8 +160,9 @@ final class SecretsViewModel: ObservableObject {
 
         let secretPayload: String? = {
             guard source == .blank else { return nil }
-            let value = blankSecret.trimmingCharacters(in: .whitespacesAndNewlines)
-            return value.isEmpty ? nil : value
+            return blankSecret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? nil
+                : blankSecret
         }()
 
         do {

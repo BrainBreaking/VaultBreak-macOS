@@ -284,7 +284,7 @@ final class APIClientTests: XCTestCase {
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             XCTAssertEqual(json["source"] as? String, "blank")
             XCTAssertEqual(json["title"] as? String, "Quick share")
-            XCTAssertNotNil(json["secret"])
+            XCTAssertEqual(json["secret"] as? String, "  inline-placeholder  ")
             XCTAssertNil(json["secretId"])
             let response = HTTPURLResponse(
                 url: request.url!,
@@ -300,7 +300,7 @@ final class APIClientTests: XCTestCase {
             title: "Quick share",
             source: .blank,
             secretID: nil,
-            secret: "inline-placeholder",
+            secret: "  inline-placeholder  ",
             entries: nil,
             expiresAt: nil,
             oneTime: true,

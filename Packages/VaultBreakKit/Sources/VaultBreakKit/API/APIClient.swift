@@ -180,7 +180,7 @@ public struct APIClient: Sendable {
             guard !trimmedSecret.isEmpty else {
                 throw APIClientError.httpError(statusCode: -1, message: "secret required")
             }
-            payload["secret"] = trimmedSecret
+            payload["secret"] = secret
         }
         if let entries, !entries.isEmpty {
             payload["entries"] = entries

@@ -31,6 +31,7 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
     private(set) var lastCreateSource: HandoffCreateSource?
     private(set) var lastCreateSecretID: String?
     private(set) var lastCreateBlankSecretProvided = false
+    private(set) var lastCreateBlankSecret: String?
     private(set) var lastCreateRecipientEmail: String?
 
     func listHandoffs() async throws -> [Handoff] {
@@ -57,6 +58,7 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
         lastCreateSource = source
         lastCreateSecretID = secretID
         lastCreateBlankSecretProvided = source == .blank && secret != nil && !(secret?.isEmpty ?? true)
+        lastCreateBlankSecret = secret
         lastCreateRecipientEmail = recipientEmail
         return try createResult.get()
     }
@@ -292,7 +294,7 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
             title: "Ephemeral",
             mode: .blank,
             secretID: "",
-            blankSecret: "sensitive-value",
+            blankSecret: "  sensitive-value  ",
             expiresAt: nil,
             oneTime: true,
             recipientEmail: ""
@@ -302,5 +304,6 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         XCTAssertEqual(client.lastCreateSource, .blank)
         XCTAssertNil(client.lastCreateSecretID)
         XCTAssertTrue(client.lastCreateBlankSecretProvided)
+        XCTAssertEqual(client.lastCreateBlankSecret, "  sensitive-value  ")
     }
 }

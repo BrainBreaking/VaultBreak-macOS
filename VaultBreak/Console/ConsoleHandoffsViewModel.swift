@@ -67,7 +67,7 @@ final class ConsoleHandoffsViewModel: ObservableObject {
             }
             kitSource = .blank
             kitSecretID = nil
-            kitSecret = value
+            kitSecret = blankSecret
         case .secret:
             let trimmedSecret = secretID.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmedSecret.isEmpty else {
