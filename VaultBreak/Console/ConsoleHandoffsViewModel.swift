@@ -41,23 +41,45 @@ final class ConsoleHandoffsViewModel: ObservableObject {
 
     func createHandoff(
         title: String,
+        mode: SheetSourceMode,
         secretID: String,
+        blankSecret: String,
         expiresAt: Date?,
         oneTime: Bool,
-        recipientEmail: String? = nil
+        recipientEmail: String
     ) async -> Bool {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
             createError = "Title is required."
             return false
         }
-        let trimmedSecret = secretID.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedSecret.isEmpty else {
-            createError = "Select a secret."
-            return false
+
+        let kitSource: HandoffCreateSource
+        let kitSecretID: String?
+        let kitSecret: String?
+
+        switch mode {
+        case .blank:
+            let value = blankSecret.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty else {
+                createError = "Enter a secret value."
+                return false
+            }
+            kitSource = .blank
+            kitSecretID = nil
+            kitSecret = blankSecret
+        case .secret:
+            let trimmedSecret = secretID.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedSecret.isEmpty else {
+                createError = "Select a secret."
+                return false
+            }
+            kitSource = .secret
+            kitSecretID = trimmedSecret
+            kitSecret = nil
         }
 
-        let trimmedEmail = recipientEmail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let trimmedEmail = recipientEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         let emailToSend: String?
         if trimmedEmail.isEmpty {
             emailToSend = nil
@@ -79,10 +101,14 @@ final class ConsoleHandoffsViewModel: ObservableObject {
         do {
             let result = try await client.createHandoff(
                 title: trimmedTitle,
-                secretID: trimmedSecret,
+                source: kitSource,
+                secretID: kitSecretID,
+                secret: kitSecret,
+                entries: nil,
                 expiresAt: expiresAt,
                 oneTime: oneTime,
-                recipientEmail: emailToSend
+                recipientEmail: emailToSend,
+                message: nil
             )
             lastCreatedRetrieveURL = result.retrieveURL
             lastCreatedDeliveryBadge = result.deliveryBadge

@@ -15,11 +15,38 @@ public protocol HandoffsAPIClient: Sendable {
     func revokeHandoff(id: String) async throws -> Handoff
     func createHandoff(
         title: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        secret: String?,
+        entries: [[String: String]]?,
+        expiresAt: Date?,
+        oneTime: Bool,
+        recipientEmail: String?,
+        message: String?
+    ) async throws -> CreateHandoffResult
+}
+
+extension HandoffsAPIClient {
+    /// Creates a handoff from an existing stored secret (`source: .secret`).
+    public func createHandoff(
+        title: String,
         secretID: String,
         expiresAt: Date?,
         oneTime: Bool,
         recipientEmail: String?
-    ) async throws -> CreateHandoffResult
+    ) async throws -> CreateHandoffResult {
+        try await createHandoff(
+            title: title,
+            source: .secret,
+            secretID: secretID,
+            secret: nil,
+            entries: nil,
+            expiresAt: expiresAt,
+            oneTime: oneTime,
+            recipientEmail: recipientEmail,
+            message: nil
+        )
+    }
 }
 
 /// Inbox list/import for app-delivery handoffs.

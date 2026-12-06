@@ -28,7 +28,10 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
     var createResult: Result<CreateHandoffResult, Error> = .failure(APIClientError.invalidHandoffID)
     private(set) var createCallCount = 0
     private(set) var lastCreateTitle: String?
+    private(set) var lastCreateSource: HandoffCreateSource?
     private(set) var lastCreateSecretID: String?
+    private(set) var lastCreateBlankSecretProvided = false
+    private(set) var lastCreateBlankSecret: String?
     private(set) var lastCreateRecipientEmail: String?
 
     func listHandoffs() async throws -> [Handoff] {
@@ -41,14 +44,21 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
 
     func createHandoff(
         title: String,
-        secretID: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        secret: String?,
+        entries: [[String: String]]?,
         expiresAt: Date?,
         oneTime: Bool,
-        recipientEmail: String?
+        recipientEmail: String?,
+        message: String?
     ) async throws -> CreateHandoffResult {
         createCallCount += 1
         lastCreateTitle = title
+        lastCreateSource = source
         lastCreateSecretID = secretID
+        lastCreateBlankSecretProvided = source == .blank && secret != nil && !(secret?.isEmpty ?? true)
+        lastCreateBlankSecret = secret
         lastCreateRecipientEmail = recipientEmail
         return try createResult.get()
     }
@@ -72,9 +82,12 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
         let ok = await viewModel.createHandoff(
             title: "Prod share",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
-            oneTime: true
+            oneTime: true,
+            recipientEmail: ""
         )
 
         XCTAssertTrue(ok)
@@ -91,9 +104,12 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
 
         let ok = await viewModel.createHandoff(
             title: "   ",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
-            oneTime: true
+            oneTime: true,
+            recipientEmail: ""
         )
 
         XCTAssertFalse(ok)
@@ -107,9 +123,12 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
 
         let ok = await viewModel.createHandoff(
             title: "Share",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
-            oneTime: true
+            oneTime: true,
+            recipientEmail: ""
         )
 
         XCTAssertFalse(ok)
@@ -132,9 +151,12 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
         _ = await viewModel.createHandoff(
             title: "Share",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
-            oneTime: true
+            oneTime: true,
+            recipientEmail: ""
         )
         XCTAssertEqual(viewModel.lastCreatedRetrieveURL, retrieveURL)
 
@@ -161,7 +183,9 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
         let ok = await viewModel.createHandoff(
             title: "Share",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
             oneTime: true,
             recipientEmail: "partner@example.com"
@@ -191,7 +215,9 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
         let ok = await viewModel.createHandoff(
             title: "Share",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
             oneTime: true,
             recipientEmail: "member@example.com"
@@ -207,7 +233,9 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
 
         let ok = await viewModel.createHandoff(
             title: "Share",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
             oneTime: true,
             recipientEmail: "not-an-email"
@@ -235,7 +263,9 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
         let ok = await viewModel.createHandoff(
             title: "Share",
+            mode: .secret,
             secretID: "sec-1",
+            blankSecret: "",
             expiresAt: nil,
             oneTime: true,
             recipientEmail: "partner@example.com"
@@ -246,5 +276,34 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
             viewModel.lastCreatedEmailNote,
             "Couldn’t email partner@example.com: provider off"
         )
+    }
+
+    func testCreateHandoffBlankModeUsesBlankSourceWithoutStoredSecretID() async {
+        let client = CreateMockHandoffsClient()
+        client.createResult = .success(
+            CreateHandoffResult(
+                handoff: sampleHandoff(),
+                retrieveToken: "tok",
+                retrieveURL: URL(string: "https://vault.example.com/h/tok")!
+            )
+        )
+        client.listResult = .success([sampleHandoff()])
+
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let ok = await viewModel.createHandoff(
+            title: "Ephemeral",
+            mode: .blank,
+            secretID: "",
+            blankSecret: "  sensitive-value  ",
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: ""
+        )
+
+        XCTAssertTrue(ok)
+        XCTAssertEqual(client.lastCreateSource, .blank)
+        XCTAssertNil(client.lastCreateSecretID)
+        XCTAssertTrue(client.lastCreateBlankSecretProvided)
+        XCTAssertEqual(client.lastCreateBlankSecret, "  sensitive-value  ")
     }
 }

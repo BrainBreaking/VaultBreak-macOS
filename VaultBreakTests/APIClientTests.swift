@@ -262,6 +262,105 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(handoffs[0].status, "pending")
     }
 
+    private static let sampleCreateHandoffJSON = """
+        {
+          "handoff": {
+            "id": "ho-new",
+            "title": "New share",
+            "status": "pending",
+            "expiresAt": "2026-05-01T00:00:00Z",
+            "oneTime": true,
+            "secretCount": 1,
+            "createdAt": "2026-04-01T00:00:00Z"
+          }
+        }
+        """
+
+    func testCreateHandoffBlankIncludesSourceAndSecret() async throws {
+        MockSecretsURLProtocol.requestHandler = { request in
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertEqual(request.url?.path, "/api/v1/handoffs")
+            let bodyData = try XCTUnwrap(urlRequestBodyData(request))
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
+            XCTAssertEqual(json["source"] as? String, "blank")
+            XCTAssertEqual(json["title"] as? String, "Quick share")
+            XCTAssertEqual(json["secret"] as? String, "  inline-placeholder  ")
+            XCTAssertNil(json["secretId"])
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 201,
+                httpVersion: nil,
+                headerFields: nil
+            )!
+            return (response, Data(Self.sampleCreateHandoffJSON.utf8))
+        }
+
+        let client = try APIClient(session: sampleSession(), urlSession: makeMockURLSession())
+        let result = try await client.createHandoff(
+            title: "Quick share",
+            source: .blank,
+            secretID: nil,
+            secret: "  inline-placeholder  ",
+            entries: nil,
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: nil,
+            message: nil
+        )
+        XCTAssertEqual(result.handoff.id, "ho-new")
+    }
+
+    func testCreateHandoffSecretIncludesSourceAndSecretId() async throws {
+        MockSecretsURLProtocol.requestHandler = { request in
+            let bodyData = try XCTUnwrap(urlRequestBodyData(request))
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
+            XCTAssertEqual(json["source"] as? String, "secret")
+            XCTAssertEqual(json["secretId"] as? String, "sec-42")
+            XCTAssertNil(json["secret"])
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 201,
+                httpVersion: nil,
+                headerFields: nil
+            )!
+            return (response, Data(Self.sampleCreateHandoffJSON.utf8))
+        }
+
+        let client = try APIClient(session: sampleSession(), urlSession: makeMockURLSession())
+        _ = try await client.createHandoff(
+            title: "Vault item",
+            secretID: "sec-42",
+            expiresAt: nil,
+            oneTime: false,
+            recipientEmail: nil
+        )
+    }
+
+    func testCreateHandoffBlankEmptySecretThrows() async throws {
+        let client = try APIClient(session: sampleSession(), urlSession: makeMockURLSession())
+        do {
+            _ = try await client.createHandoff(
+                title: "Title",
+                source: .blank,
+                secretID: nil,
+                secret: "   ",
+                entries: nil,
+                expiresAt: nil,
+                oneTime: true,
+                recipientEmail: nil,
+                message: nil
+            )
+            XCTFail("expected validation error")
+        } catch let error as APIClientError {
+            if case let .httpError(code, message) = error {
+                XCTAssertEqual(code, -1)
+                XCTAssertEqual(message, "secret required")
+            } else {
+                XCTFail("unexpected APIClientError: \(error)")
+            }
+        }
+    }
+
     func testRevokeHandoff200() async throws {
         let revokeJSON = """
         {

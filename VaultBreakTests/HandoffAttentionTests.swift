@@ -143,10 +143,14 @@ private final class MockHandoffsAPIClient: HandoffsAPIClient, @unchecked Sendabl
 
     func createHandoff(
         title: String,
-        secretID: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        secret: String?,
+        entries: [[String: String]]?,
         expiresAt: Date?,
         oneTime: Bool,
-        recipientEmail: String?
+        recipientEmail: String?,
+        message: String?
     ) async throws -> CreateHandoffResult {
         throw APIClientError.invalidHandoffID
     }

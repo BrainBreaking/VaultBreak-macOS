@@ -144,27 +144,47 @@ public struct APIClient: Sendable {
         }
     }
 
-    /// Creates a handoff from a stored secret (`secretId`) and optional recipient email.
+    /// Creates a handoff from a stored secret or blank inline secret payload.
     public func createHandoff(
         title: String,
-        secretID: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        secret: String?,
+        entries: [[String: String]]?,
         expiresAt: Date?,
         oneTime: Bool,
-        recipientEmail: String?
+        recipientEmail: String?,
+        message: String?
     ) async throws -> CreateHandoffResult {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedSecretId = secretID.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
             throw APIClientError.httpError(statusCode: -1, message: "title required")
         }
-        guard !trimmedSecretId.isEmpty else {
-            throw APIClientError.invalidSecretID
-        }
         var payload: [String: Any] = [
             "title": trimmedTitle,
-            "secretId": trimmedSecretId,
             "oneTime": oneTime,
+            "source": source.rawValue,
         ]
+        switch source {
+        case .secret:
+            let trimmedSecretId = (secretID ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedSecretId.isEmpty else {
+                throw APIClientError.invalidSecretID
+            }
+            payload["secretId"] = trimmedSecretId
+        case .blank:
+            guard let secret else {
+                throw APIClientError.httpError(statusCode: -1, message: "secret required")
+            }
+            let trimmedSecret = secret.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedSecret.isEmpty else {
+                throw APIClientError.httpError(statusCode: -1, message: "secret required")
+            }
+            payload["secret"] = secret
+        }
+        if let entries, !entries.isEmpty {
+            payload["entries"] = entries
+        }
         if let expiresAt {
             payload["expiresAt"] = ISO8601DateFormatter().string(from: expiresAt)
         } else {
@@ -174,6 +194,12 @@ public struct APIClient: Sendable {
             let email = recipientEmail.trimmingCharacters(in: .whitespacesAndNewlines)
             if !email.isEmpty {
                 payload["recipientEmail"] = email
+            }
+        }
+        if let message {
+            let trimmedMessage = message.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmedMessage.isEmpty {
+                payload["message"] = trimmedMessage
             }
         }
         let body = try JSONSerialization.data(withJSONObject: payload)

@@ -70,7 +70,7 @@ struct HandoffsListView: View {
                 } label: {
                     Label("New Handoff", systemImage: "plus")
                 }
-                .disabled(secretsViewModel.secrets.isEmpty || viewModel.isCreating)
+                .disabled(viewModel.isCreating)
                 Button("Open in browser") {
                     viewModel.openHandoffsInBrowser()
                 }
@@ -169,89 +169,6 @@ struct HandoffsListView: View {
         case "app": return "In app"
         case "link": return "Link"
         default: return delivery
-        }
-    }
-}
-
-private struct CreateHandoffSheet: View {
-    @ObservedObject var viewModel: ConsoleHandoffsViewModel
-    let secrets: [SecretMetadata]
-    @Binding var isPresented: Bool
-
-    @State private var title = ""
-    @State private var selectedSecretID = ""
-    @State private var recipientEmail = ""
-    @State private var oneTime = true
-    @State private var expiresInHours = 24
-    @FocusState private var titleFocused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("New handoff")
-                .font(.headline)
-
-            TextField("Title", text: $title)
-                .textFieldStyle(.roundedBorder)
-                .focused($titleFocused)
-
-            Picker("Secret", selection: $selectedSecretID) {
-                Text("Select a secret").tag("")
-                ForEach(secrets) { secret in
-                    Text(secret.name).tag(secret.id)
-                }
-            }
-
-            TextField("Recipient email (optional)", text: $recipientEmail)
-                .textFieldStyle(.roundedBorder)
-                .help("partner@example.com")
-
-            Toggle("One-time retrieve", isOn: $oneTime)
-
-            Stepper("Expires in \(expiresInHours) hours", value: $expiresInHours, in: 1 ... 168)
-
-            if let createError = viewModel.createError {
-                Text(createError)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-            }
-
-            HStack {
-                Spacer()
-                Button("Cancel") {
-                    isPresented = false
-                    viewModel.createError = nil
-                }
-                .keyboardShortcut(.cancelAction)
-                Button("Create") {
-                    Task {
-                        let expiresAt = Calendar.current.date(
-                            byAdding: .hour,
-                            value: expiresInHours,
-                            to: Date()
-                        )
-                        let ok = await viewModel.createHandoff(
-                            title: title,
-                            secretID: selectedSecretID,
-                            expiresAt: expiresAt,
-                            oneTime: oneTime,
-                            recipientEmail: recipientEmail
-                        )
-                        if ok {
-                            isPresented = false
-                        }
-                    }
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(viewModel.isCreating || selectedSecretID.isEmpty)
-            }
-        }
-        .padding(20)
-        .frame(width: 420)
-        .onAppear {
-            titleFocused = true
-            if selectedSecretID.isEmpty, let first = secrets.first {
-                selectedSecretID = first.id
-            }
         }
     }
 }

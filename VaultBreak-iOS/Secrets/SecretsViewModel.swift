@@ -122,27 +122,61 @@ final class SecretsViewModel: ObservableObject {
 
     func createHandoff(
         title: String,
-        secretID: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        blankSecret: String,
         recipientEmail: String?,
-        oneTime: Bool
+        oneTime: Bool,
+        expiresAt: Date? = nil
     ) async -> Bool {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
             handoffError = "Title is required."
             return false
         }
-        let email = recipientEmail?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let trimmedEmail = recipientEmail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !trimmedEmail.isEmpty, !Self.isValidEmail(trimmedEmail) {
+            handoffError = "Enter a valid recipient email or leave blank."
+            return false
+        }
+
+        switch source {
+        case .secret:
+            guard let secretID, !secretID.isEmpty else {
+                handoffError = "Select a stored secret."
+                return false
+            }
+        case .blank:
+            guard !blankSecret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                handoffError = "Secret value is required."
+                return false
+            }
+        }
+
         isCreatingHandoff = true
         handoffError = nil
         defer { isCreatingHandoff = false }
+
+        let secretPayload: String? = {
+            guard source == .blank else { return nil }
+            return blankSecret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? nil
+                : blankSecret
+        }()
+
         do {
             let client = try handoffsFactory()
             let result = try await client.createHandoff(
                 title: trimmedTitle,
-                secretID: secretID,
-                expiresAt: nil,
+                source: source,
+                secretID: source == .secret ? secretID : nil,
+                secret: secretPayload,
+                entries: nil,
+                expiresAt: expiresAt,
                 oneTime: oneTime,
-                recipientEmail: (email?.isEmpty == false) ? email : nil
+                recipientEmail: trimmedEmail.isEmpty ? nil : trimmedEmail,
+                message: nil
             )
             lastHandoffURL = result.retrieveURL
             lastHandoffDeliveryBadge = result.deliveryBadge
@@ -154,6 +188,11 @@ final class SecretsViewModel: ObservableObject {
             handoffError = error.localizedDescription
             return false
         }
+    }
+
+    private static func isValidEmail(_ email: String) -> Bool {
+        let pattern = #"^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
+        return email.range(of: pattern, options: .regularExpression) != nil
     }
 
     func acknowledgeHandoff() {
