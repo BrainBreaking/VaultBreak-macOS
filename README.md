@@ -43,8 +43,14 @@ In Xcode: scheme **VaultBreakiOS**, pick a simulator or a physical device, then 
 
 1. Apple Developer: App ID `com.brainbreaking.vaultbreak.ios` with Push Notifications; enable App Groups / Keychain only if you later share with Mac (v1 uses iOS-only keychain group).
 2. Create an App Store Connect iOS app record (SKU e.g. `vaultbreak-ios`) and attach the bundle ID.
-3. In Xcode, set a distribution team on **VaultBreakiOS**. **Debug** uses `VaultBreakiOS.entitlements` (`aps-environment=development`); **Release** / Archive uses `VaultBreakiOSRelease.entitlements` (`production`) via `project.yml`.
-4. Archive: Product → Archive → Distribute App → App Store Connect → Upload.
+3. The distribution team is pinned in `project.yml`. **Debug** uses `VaultBreakiOS.entitlements` (`aps-environment=development`); **Release** / Archive uses `VaultBreakiOSRelease.entitlements` (`production`).
+4. Create signed archives for macOS 1.0 (4) and iOS 1.0 (1):
+
+   ```bash
+   make archive-testflight
+   ```
+
+   The archives are written below `build/`. Open each archive in Xcode Organizer, then choose **Distribute App → App Store Connect → Upload**. Archive creation does not upload anything.
 5. In App Store Connect → TestFlight, add internal testers; wait for processing; install via TestFlight.
 6. Smoke: sign in (device code), create secret, create handoff to a member email (expect “Delivered in app”), open Inbox / Import on the recipient device, enable notifications, lock/unlock with Face ID.
 

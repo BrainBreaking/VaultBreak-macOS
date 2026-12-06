@@ -97,6 +97,14 @@ expect_file_contains \
     'Bundle identifier is correct' \
     'PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak' \
     "$BUILD_SETTINGS"
+expect_file_contains \
+    'Mac App Store build number is 4' \
+    'CURRENT_PROJECT_VERSION = 4' \
+    "$BUILD_SETTINGS"
+expect_file_contains \
+    'Automatic signing uses the VaultBreak Apple team' \
+    'DEVELOPMENT_TEAM = 647LMXX4U7' \
+    "$BUILD_SETTINGS"
 
 xcodebuild archive \
     -project VaultBreak.xcodeproj \
@@ -133,6 +141,10 @@ expect_value \
     'Mac App Store entitlement allows production networking' \
     "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.network.client' VaultBreak/VaultBreakMAS.entitlements)" \
     'true'
+expect_value \
+    'Mac App Store entitlement uses production APNs' \
+    "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.aps-environment' VaultBreak/VaultBreakMAS.entitlements)" \
+    'production'
 
 if strings "$BINARY" | grep -q 'VAULTBREAK_API_BASE_URL'; then
     fail 'ReleaseMAS binary contains the Debug API override key'

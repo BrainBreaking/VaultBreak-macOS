@@ -5,7 +5,7 @@
 	<!-- Direct / Developer ID track: no App Sandbox (CLI Keychain + SMAppService). -->
 	<key>com.apple.security.app-sandbox</key>
 	<false/>
-	<key>aps-environment</key>
+	<key>com.apple.developer.aps-environment</key>
 	<string>development</string>
 </dict>
 </plist>
