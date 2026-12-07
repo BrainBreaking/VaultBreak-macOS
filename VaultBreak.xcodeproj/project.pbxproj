@@ -727,7 +727,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
@@ -802,7 +802,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak;
 				PRODUCT_NAME = VaultBreak;
 				SDKROOT = macosx;
@@ -883,7 +883,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak;
 				PRODUCT_NAME = VaultBreak;
 				SDKROOT = macosx;
@@ -960,7 +960,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
@@ -997,7 +997,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.vaultbreak;
 				PRODUCT_NAME = VaultBreak;
 				SDKROOT = macosx;
@@ -1102,7 +1102,7 @@
 				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOSRelease.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 647LMXX4U7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";

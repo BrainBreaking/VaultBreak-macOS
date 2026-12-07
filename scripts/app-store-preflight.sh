@@ -102,6 +102,10 @@ expect_file_contains \
     'CURRENT_PROJECT_VERSION = 4' \
     "$BUILD_SETTINGS"
 expect_file_contains \
+    'Mac App Store marketing version is 1.1' \
+    'MARKETING_VERSION = 1.1' \
+    "$BUILD_SETTINGS"
+expect_file_contains \
     'Automatic signing uses the VaultBreak Apple team' \
     'DEVELOPMENT_TEAM = 647LMXX4U7' \
     "$BUILD_SETTINGS"
