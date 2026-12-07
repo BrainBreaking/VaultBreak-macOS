@@ -44,7 +44,7 @@ In Xcode: scheme **VaultBreakiOS**, pick a simulator or a physical device, then 
 1. Apple Developer: App ID `com.brainbreaking.vaultbreak.ios` with Push Notifications; enable App Groups / Keychain only if you later share with Mac (v1 uses iOS-only keychain group).
 2. Create an App Store Connect iOS app record (SKU e.g. `vaultbreak-ios`) and attach the bundle ID.
 3. The distribution team is pinned in `project.yml`. **Debug** uses `VaultBreakiOS.entitlements` (`aps-environment=development`); **Release** / Archive uses `VaultBreakiOSRelease.entitlements` (`production`).
-4. Create signed archives for macOS 1.0 (4) and iOS 1.0 (1):
+4. Create signed archives for macOS 1.1 (4) and iOS 1.0 (2):
 
    ```bash
    make archive-testflight
