@@ -195,6 +195,13 @@ public enum HandoffPayloadLimits {
         "text/x-yaml",
     ]
 
+    /// Reads at most maxAttachmentBytes + 1 bytes so an oversized file is rejected without loading it.
+    public static func readBoundedFile(at url: URL) throws -> Data {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        return try handle.read(upToCount: maxAttachmentBytes + 1) ?? Data()
+    }
+
     /// Drops empty values, trims keys, and enforces count and character caps.
     public static func normalizedEntries(_ entries: [[String: String]]?) throws -> [[String: String]] {
         guard let entries else { return [] }

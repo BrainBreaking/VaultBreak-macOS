@@ -668,6 +668,27 @@ final class APIClientTests: XCTestCase {
         }
     }
 
+    func testReadBoundedFileCapsOversizedAttachments() throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("handoff-bounded-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let empty = dir.appendingPathComponent("empty.txt")
+        FileManager.default.createFile(atPath: empty.path, contents: Data())
+        XCTAssertTrue(try HandoffPayloadLimits.readBoundedFile(at: empty).isEmpty)
+
+        let small = dir.appendingPathComponent("small.txt")
+        let payload = Data("hello".utf8)
+        try payload.write(to: small)
+        XCTAssertEqual(try HandoffPayloadLimits.readBoundedFile(at: small), payload)
+
+        let huge = dir.appendingPathComponent("huge.txt")
+        try Data(count: HandoffPayloadLimits.maxAttachmentBytes + 8).write(to: huge)
+        let bounded = try HandoffPayloadLimits.readBoundedFile(at: huge)
+        XCTAssertEqual(bounded.count, HandoffPayloadLimits.maxAttachmentBytes + 1)
+    }
+
     func testRevokeHandoffEmptyIDThrows() async throws {
         let client = try APIClient(session: sampleSession(), urlSession: makeMockURLSession())
         do {

@@ -429,7 +429,7 @@ struct CreateHandoffSheet: View {
             return
         }
         do {
-            let data = try Data(contentsOf: url)
+            let data = try HandoffPayloadLimits.readBoundedFile(at: url)
             guard !data.isEmpty else {
                 clearAttachment(errorText: "Couldn’t read that file.")
                 return

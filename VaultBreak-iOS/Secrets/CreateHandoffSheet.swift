@@ -299,6 +299,8 @@ struct CreateHandoffSheet: View {
             field("Secret value") {
                 TextEditor(text: $blankSecret)
                     .font(.body.monospaced())
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
                     .scrollContentBackground(.hidden)
                     .padding(6)
                     .frame(minHeight: 80)
@@ -317,8 +319,12 @@ struct CreateHandoffSheet: View {
                     HStack(spacing: 6) {
                         TextField("Key", text: $row.key)
                             .textFieldStyle(.roundedBorder)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
                         TextField("Value", text: $row.value)
                             .textFieldStyle(.roundedBorder)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
                         Button {
                             entries.removeAll { $0.id == row.id }
                         } label: {
@@ -426,7 +432,7 @@ struct CreateHandoffSheet: View {
             return
         }
         do {
-            let data = try Data(contentsOf: url)
+            let data = try HandoffPayloadLimits.readBoundedFile(at: url)
             guard !data.isEmpty else {
                 clearAttachment(errorText: "Couldn’t read that file.")
                 return

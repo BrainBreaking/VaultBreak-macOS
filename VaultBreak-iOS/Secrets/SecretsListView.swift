@@ -52,10 +52,14 @@ struct SecretsListView: View {
             .sheet(isPresented: $showCreate) {
                 CreateSecretSheet(viewModel: viewModel)
             }
-            .sheet(isPresented: $showBlankHandoff) {
+            .sheet(isPresented: $showBlankHandoff, onDismiss: {
+                viewModel.acknowledgeHandoff()
+            }) {
                 CreateHandoffSheet(viewModel: viewModel, secret: nil)
             }
-            .sheet(item: $handoffSecret) { secret in
+            .sheet(item: $handoffSecret, onDismiss: {
+                viewModel.acknowledgeHandoff()
+            }) { secret in
                 CreateHandoffSheet(viewModel: viewModel, secret: secret)
             }
             .task {
