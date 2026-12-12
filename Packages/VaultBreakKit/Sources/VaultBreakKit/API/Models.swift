@@ -146,6 +146,131 @@ public enum HandoffCreateSource: String, Sendable {
     case secret
 }
 
+/// File attached to a blank handoff (`POST /api/v1/handoffs`).
+public struct HandoffAttachment: Equatable, Sendable {
+    public let name: String
+    public let mime: String
+    public let dataBase64: String
+    public let size: Int
+
+    public init(name: String, mime: String, dataBase64: String, size: Int) {
+        self.name = name
+        self.mime = mime
+        self.dataBase64 = dataBase64
+        self.size = size
+    }
+
+    public var jsonObject: [String: Any] {
+        [
+            "name": name,
+            "mime": mime,
+            "dataBase64": dataBase64,
+            "size": size,
+        ]
+    }
+}
+
+/// Size and type limits shared with the web handoff payload contract.
+public enum HandoffPayloadLimits {
+    public static let maxEntries = 10
+    public static let maxSecretChars = 8_192
+    public static let maxTotalSecretChars = 32_768
+    public static let maxAttachmentBytes = 128 * 1_024
+    public static let maxTTLHours = 168
+    public static let allowedExtensions: Set<String> = [
+        "pem", "crt", "cer", "key", "p12", "pfx", "env", "json", "txt", "yaml", "yml", "conf", "cfg",
+    ]
+    public static let allowedMimes: Set<String> = [
+        "application/octet-stream",
+        "text/plain",
+        "application/json",
+        "application/x-pem-file",
+        "application/x-x509-ca-cert",
+        "application/pkix-cert",
+        "application/pkcs12",
+        "application/x-pkcs12",
+        "application/yaml",
+        "application/x-yaml",
+        "text/yaml",
+        "text/x-yaml",
+    ]
+
+    /// Drops empty values, trims keys, and enforces count and character caps.
+    public static func normalizedEntries(_ entries: [[String: String]]?) throws -> [[String: String]] {
+        guard let entries else { return [] }
+        var normalized: [[String: String]] = []
+        var total = 0
+        for row in entries {
+            let rawValue = row["value"] ?? ""
+            let trimmedValue = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedValue.isEmpty else { continue }
+            if rawValue.count > maxSecretChars {
+                throw APIClientError.httpError(
+                    statusCode: -1,
+                    message: "Each value must be 8192 characters or fewer."
+                )
+            }
+            total += rawValue.count
+            if total > maxTotalSecretChars {
+                throw APIClientError.httpError(
+                    statusCode: -1,
+                    message: "Combined secret text must be 32768 characters or fewer."
+                )
+            }
+            var next: [String: String] = ["value": rawValue]
+            let key = (row["key"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !key.isEmpty {
+                next["key"] = key
+            }
+            normalized.append(next)
+            if normalized.count > maxEntries {
+                throw APIClientError.httpError(statusCode: -1, message: "At most 10 fields.")
+            }
+        }
+        return normalized
+    }
+
+    /// Returns nil for a missing or whitespace secret; otherwise the original string.
+    public static func validatedSecret(_ secret: String?) throws -> String? {
+        guard let secret else { return nil }
+        let trimmed = secret.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if secret.count > maxSecretChars {
+            throw APIClientError.httpError(
+                statusCode: -1,
+                message: "Each value must be 8192 characters or fewer."
+            )
+        }
+        return secret
+    }
+
+    /// Checks size, name, and extension, and coerces an unknown MIME type.
+    public static func validatedAttachment(_ attachment: HandoffAttachment?) throws -> HandoffAttachment? {
+        guard let attachment else { return nil }
+        if attachment.size > maxAttachmentBytes || attachment.dataBase64.isEmpty {
+            throw APIClientError.httpError(
+                statusCode: -1,
+                message: "Attachment must be 128 KB or smaller."
+            )
+        }
+        let name = attachment.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ext = (name as NSString).pathExtension.lowercased()
+        if name.count < 1 || name.count > 255 || !allowedExtensions.contains(ext) {
+            throw APIClientError.httpError(
+                statusCode: -1,
+                message: "That file type isn’t allowed."
+            )
+        }
+        let mime = allowedMimes.contains(attachment.mime) ? attachment.mime : "application/octet-stream"
+        return HandoffAttachment(
+            name: name,
+            mime: mime,
+            dataBase64: attachment.dataBase64,
+            size: attachment.size
+        )
+    }
+}
+
 /// Result of creating a handoff (metadata + optional one-time retrieve URL).
 public struct CreateHandoffResult: Equatable, Sendable {
     public let handoff: Handoff

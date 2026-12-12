@@ -33,6 +33,9 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
     private(set) var lastCreateBlankSecretProvided = false
     private(set) var lastCreateBlankSecret: String?
     private(set) var lastCreateRecipientEmail: String?
+    private(set) var lastCreateMessage: String?
+    private(set) var lastCreateEntries: [[String: String]]?
+    private(set) var lastCreateAttachment: HandoffAttachment?
 
     func listHandoffs() async throws -> [Handoff] {
         try listResult.get()
@@ -51,7 +54,8 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
         expiresAt: Date?,
         oneTime: Bool,
         recipientEmail: String?,
-        message: String?
+        message: String?,
+        attachment: HandoffAttachment?
     ) async throws -> CreateHandoffResult {
         createCallCount += 1
         lastCreateTitle = title
@@ -60,6 +64,9 @@ private final class CreateMockHandoffsClient: HandoffsAPIClient, @unchecked Send
         lastCreateBlankSecretProvided = source == .blank && secret != nil && !(secret?.isEmpty ?? true)
         lastCreateBlankSecret = secret
         lastCreateRecipientEmail = recipientEmail
+        lastCreateMessage = message
+        lastCreateEntries = entries
+        lastCreateAttachment = attachment
         return try createResult.get()
     }
 }
@@ -305,5 +312,128 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         XCTAssertNil(client.lastCreateSecretID)
         XCTAssertTrue(client.lastCreateBlankSecretProvided)
         XCTAssertEqual(client.lastCreateBlankSecret, "  sensitive-value  ")
+    }
+
+    func testCreateHandoffBlankMapNormalizesEntries() async {
+        let client = preparedCreateClient()
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let ok = await viewModel.createHandoff(
+            title: "Map",
+            mode: .blank,
+            secretID: "",
+            blankSecret: "ignored",
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: "",
+            entries: [
+                ["key": "  user  ", "value": "ada"],
+                ["key": "empty", "value": "   "],
+                ["key": "token", "value": "  secret  "],
+            ]
+        )
+
+        XCTAssertTrue(ok)
+        XCTAssertNil(client.lastCreateBlankSecret)
+        XCTAssertFalse(client.lastCreateBlankSecretProvided)
+        XCTAssertEqual(
+            client.lastCreateEntries,
+            [
+                ["key": "user", "value": "ada"],
+                ["key": "token", "value": "  secret  "],
+            ]
+        )
+    }
+
+    func testCreateHandoffBlankAttachmentOnly() async {
+        let client = preparedCreateClient()
+        let file = HandoffAttachment(name: "note.txt", mime: "text/plain", dataBase64: "aGk=", size: 2)
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let ok = await viewModel.createHandoff(
+            title: "File",
+            mode: .blank,
+            secretID: "",
+            blankSecret: "   ",
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: "",
+            attachment: file
+        )
+
+        XCTAssertTrue(ok)
+        XCTAssertNil(client.lastCreateBlankSecret)
+        XCTAssertFalse(client.lastCreateBlankSecretProvided)
+        XCTAssertEqual(client.lastCreateAttachment, file)
+    }
+
+    func testCreateHandoffSecretDropsInlinePayload() async {
+        let client = preparedCreateClient()
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let ok = await viewModel.createHandoff(
+            title: "Stored",
+            mode: .secret,
+            secretID: "sec-1",
+            blankSecret: "nope",
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: "",
+            message: "note",
+            entries: [["key": "user", "value": "ada"]],
+            attachment: HandoffAttachment(name: "note.txt", mime: "text/plain", dataBase64: "aGk=", size: 2)
+        )
+
+        XCTAssertTrue(ok)
+        XCTAssertEqual(client.lastCreateSource, .secret)
+        XCTAssertEqual(client.lastCreateMessage, "note")
+        XCTAssertNil(client.lastCreateEntries)
+        XCTAssertNil(client.lastCreateAttachment)
+    }
+
+    func testCreateHandoffRejectsOversizedSecretBeforeRequest() async {
+        let client = preparedCreateClient()
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let ok = await viewModel.createHandoff(
+            title: "Too long",
+            mode: .blank,
+            secretID: "",
+            blankSecret: String(repeating: "a", count: 8193),
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: ""
+        )
+
+        XCTAssertFalse(ok)
+        XCTAssertEqual(viewModel.createError, "Each value must be 8192 characters or fewer.")
+        XCTAssertEqual(client.createCallCount, 0)
+    }
+
+    func testCreateHandoffBlankWhitespaceStillRequiresAValue() async {
+        let client = preparedCreateClient()
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let ok = await viewModel.createHandoff(
+            title: "Empty",
+            mode: .blank,
+            secretID: "",
+            blankSecret: "   ",
+            expiresAt: nil,
+            oneTime: true,
+            recipientEmail: ""
+        )
+
+        XCTAssertFalse(ok)
+        XCTAssertEqual(viewModel.createError, "Enter a secret value.")
+        XCTAssertEqual(client.createCallCount, 0)
+    }
+
+    private func preparedCreateClient() -> CreateMockHandoffsClient {
+        let client = CreateMockHandoffsClient()
+        client.createResult = .success(
+            CreateHandoffResult(
+                handoff: sampleHandoff(),
+                retrieveToken: "tok",
+                retrieveURL: URL(string: "https://vault.example.com/h/tok")!
+            )
+        )
+        client.listResult = .success([sampleHandoff()])
+        return client
     }
 }

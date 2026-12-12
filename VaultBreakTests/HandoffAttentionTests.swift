@@ -150,7 +150,8 @@ private final class MockHandoffsAPIClient: HandoffsAPIClient, @unchecked Sendabl
         expiresAt: Date?,
         oneTime: Bool,
         recipientEmail: String?,
-        message: String?
+        message: String?,
+        attachment: HandoffAttachment?
     ) async throws -> CreateHandoffResult {
         throw APIClientError.invalidHandoffID
     }

@@ -46,7 +46,10 @@ final class ConsoleHandoffsViewModel: ObservableObject {
         blankSecret: String,
         expiresAt: Date?,
         oneTime: Bool,
-        recipientEmail: String
+        recipientEmail: String,
+        message: String = "",
+        entries: [[String: String]]? = nil,
+        attachment: HandoffAttachment? = nil
     ) async -> Bool {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
@@ -57,17 +60,38 @@ final class ConsoleHandoffsViewModel: ObservableObject {
         let kitSource: HandoffCreateSource
         let kitSecretID: String?
         let kitSecret: String?
+        let kitEntries: [[String: String]]?
+        let kitAttachment: HandoffAttachment?
 
         switch mode {
         case .blank:
-            let value = blankSecret.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !value.isEmpty else {
-                createError = "Enter a secret value."
+            do {
+                let normalized = try HandoffPayloadLimits.normalizedEntries(entries)
+                let checkedAttachment = try HandoffPayloadLimits.validatedAttachment(attachment)
+                let checkedSecret = try HandoffPayloadLimits.validatedSecret(blankSecret)
+                kitSource = .blank
+                kitSecretID = nil
+                kitAttachment = checkedAttachment
+                if !normalized.isEmpty {
+                    kitEntries = normalized
+                    kitSecret = nil
+                } else if let checkedSecret {
+                    kitEntries = nil
+                    kitSecret = checkedSecret
+                } else if checkedAttachment == nil {
+                    createError = "Enter a secret value."
+                    return false
+                } else {
+                    kitEntries = nil
+                    kitSecret = nil
+                }
+            } catch let error as APIClientError {
+                createError = Self.message(for: error)
+                return false
+            } catch {
+                createError = "Couldn’t create the handoff."
                 return false
             }
-            kitSource = .blank
-            kitSecretID = nil
-            kitSecret = blankSecret
         case .secret:
             let trimmedSecret = secretID.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmedSecret.isEmpty else {
@@ -77,6 +101,8 @@ final class ConsoleHandoffsViewModel: ObservableObject {
             kitSource = .secret
             kitSecretID = trimmedSecret
             kitSecret = nil
+            kitEntries = nil
+            kitAttachment = nil
         }
 
         let trimmedEmail = recipientEmail.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -104,11 +130,12 @@ final class ConsoleHandoffsViewModel: ObservableObject {
                 source: kitSource,
                 secretID: kitSecretID,
                 secret: kitSecret,
-                entries: nil,
+                entries: kitEntries,
                 expiresAt: expiresAt,
                 oneTime: oneTime,
                 recipientEmail: emailToSend,
-                message: nil
+                message: message,
+                attachment: kitAttachment
             )
             lastCreatedRetrieveURL = result.retrieveURL
             lastCreatedDeliveryBadge = result.deliveryBadge
@@ -120,12 +147,23 @@ final class ConsoleHandoffsViewModel: ObservableObject {
             )
             await loadHandoffs()
             return true
-        } catch APIClientError.unauthorized {
-            createError = "Session expired — sign in again"
+        } catch let error as APIClientError {
+            createError = Self.message(for: error)
             return false
         } catch {
             createError = error.localizedDescription
             return false
+        }
+    }
+
+    private static func message(for error: APIClientError) -> String {
+        switch error {
+        case .unauthorized:
+            return "Session expired — sign in again"
+        case let .httpError(_, message):
+            return message ?? "Couldn’t create the handoff."
+        default:
+            return "Couldn’t create the handoff."
         }
     }
 

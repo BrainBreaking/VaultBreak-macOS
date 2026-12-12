@@ -154,7 +154,8 @@ public struct APIClient: Sendable {
         expiresAt: Date?,
         oneTime: Bool,
         recipientEmail: String?,
-        message: String?
+        message: String?,
+        attachment: HandoffAttachment? = nil
     ) async throws -> CreateHandoffResult {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
@@ -173,17 +174,18 @@ public struct APIClient: Sendable {
             }
             payload["secretId"] = trimmedSecretId
         case .blank:
-            guard let secret else {
+            let normalized = try HandoffPayloadLimits.normalizedEntries(entries)
+            let checkedAttachment = try HandoffPayloadLimits.validatedAttachment(attachment)
+            if !normalized.isEmpty {
+                payload["entries"] = normalized
+            } else if let checkedSecret = try HandoffPayloadLimits.validatedSecret(secret) {
+                payload["secret"] = checkedSecret
+            } else if checkedAttachment == nil {
                 throw APIClientError.httpError(statusCode: -1, message: "secret required")
             }
-            let trimmedSecret = secret.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmedSecret.isEmpty else {
-                throw APIClientError.httpError(statusCode: -1, message: "secret required")
+            if let checkedAttachment {
+                payload["attachment"] = checkedAttachment.jsonObject
             }
-            payload["secret"] = secret
-        }
-        if let entries, !entries.isEmpty {
-            payload["entries"] = entries
         }
         if let expiresAt {
             payload["expiresAt"] = ISO8601DateFormatter().string(from: expiresAt)
