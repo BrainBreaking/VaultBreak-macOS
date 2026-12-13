@@ -735,7 +735,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
@@ -796,7 +796,7 @@
 				CODE_SIGN_ENTITLEMENTS = VaultBreak/VaultBreakMAS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 647LMXX4U7;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -880,7 +880,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VaultBreak/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
@@ -968,7 +968,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
@@ -994,7 +994,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = VaultBreak/VaultBreak.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VaultBreak/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = VaultBreak;
@@ -1110,7 +1110,7 @@
 				CODE_SIGN_ENTITLEMENTS = "VaultBreak-iOS/Resources/VaultBreakiOSRelease.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 647LMXX4U7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "VaultBreak-iOS/Resources/Info.plist";
