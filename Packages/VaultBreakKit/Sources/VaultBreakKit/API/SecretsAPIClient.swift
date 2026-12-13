@@ -22,7 +22,8 @@ public protocol HandoffsAPIClient: Sendable {
         expiresAt: Date?,
         oneTime: Bool,
         recipientEmail: String?,
-        message: String?
+        message: String?,
+        attachment: HandoffAttachment?
     ) async throws -> CreateHandoffResult
 }
 
@@ -44,7 +45,8 @@ extension HandoffsAPIClient {
             expiresAt: expiresAt,
             oneTime: oneTime,
             recipientEmail: recipientEmail,
-            message: nil
+            message: nil,
+            attachment: nil
         )
     }
 }

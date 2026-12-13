@@ -127,12 +127,63 @@ final class SecretsViewModel: ObservableObject {
         blankSecret: String,
         recipientEmail: String?,
         oneTime: Bool,
-        expiresAt: Date? = nil
+        expiresAt: Date? = nil,
+        message: String = "",
+        entries: [[String: String]]? = nil,
+        attachment: HandoffAttachment? = nil
     ) async -> Bool {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
             handoffError = "Title is required."
             return false
+        }
+
+        let kitSource: HandoffCreateSource
+        let kitSecretID: String?
+        let kitSecret: String?
+        let kitEntries: [[String: String]]?
+        let kitAttachment: HandoffAttachment?
+
+        switch source {
+        case .blank:
+            do {
+                let normalized = try HandoffPayloadLimits.normalizedEntries(entries)
+                let checkedAttachment = try HandoffPayloadLimits.validatedAttachment(attachment)
+                let checkedSecret = try HandoffPayloadLimits.validatedSecret(blankSecret)
+                kitSource = .blank
+                kitSecretID = nil
+                kitAttachment = checkedAttachment
+                if !normalized.isEmpty {
+                    kitEntries = normalized
+                    kitSecret = nil
+                } else if let checkedSecret {
+                    kitEntries = nil
+                    kitSecret = checkedSecret
+                } else if checkedAttachment == nil {
+                    handoffError = "Enter a secret value."
+                    return false
+                } else {
+                    kitEntries = nil
+                    kitSecret = nil
+                }
+            } catch let error as APIClientError {
+                handoffError = Self.message(for: error)
+                return false
+            } catch {
+                handoffError = "Couldn’t create the handoff."
+                return false
+            }
+        case .secret:
+            let trimmedSecret = secretID?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !trimmedSecret.isEmpty else {
+                handoffError = "Select a secret."
+                return false
+            }
+            kitSource = .secret
+            kitSecretID = trimmedSecret
+            kitSecret = nil
+            kitEntries = nil
+            kitAttachment = nil
         }
 
         let trimmedEmail = recipientEmail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -141,52 +192,44 @@ final class SecretsViewModel: ObservableObject {
             return false
         }
 
-        switch source {
-        case .secret:
-            guard let secretID, !secretID.isEmpty else {
-                handoffError = "Select a stored secret."
-                return false
-            }
-        case .blank:
-            guard !blankSecret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                handoffError = "Secret value is required."
-                return false
-            }
-        }
-
         isCreatingHandoff = true
         handoffError = nil
         defer { isCreatingHandoff = false }
-
-        let secretPayload: String? = {
-            guard source == .blank else { return nil }
-            return blankSecret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ? nil
-                : blankSecret
-        }()
 
         do {
             let client = try handoffsFactory()
             let result = try await client.createHandoff(
                 title: trimmedTitle,
-                source: source,
-                secretID: source == .secret ? secretID : nil,
-                secret: secretPayload,
-                entries: nil,
+                source: kitSource,
+                secretID: kitSecretID,
+                secret: kitSecret,
+                entries: kitEntries,
                 expiresAt: expiresAt,
                 oneTime: oneTime,
                 recipientEmail: trimmedEmail.isEmpty ? nil : trimmedEmail,
-                message: nil
+                message: message,
+                attachment: kitAttachment
             )
             lastHandoffURL = result.retrieveURL
             lastHandoffDeliveryBadge = result.deliveryBadge
             return true
-        } catch APIClientError.unauthorized {
-            handoffError = "Session expired — sign in again"
+        } catch let error as APIClientError {
+            handoffError = Self.message(for: error)
             return false
         } catch {
             handoffError = error.localizedDescription
             return false
+        }
+    }
+
+    private static func message(for error: APIClientError) -> String {
+        switch error {
+        case .unauthorized:
+            return "Session expired — sign in again"
+        case let .httpError(_, message):
+            return message ?? "Couldn’t create the handoff."
+        default:
+            return "Couldn’t create the handoff."
         }
     }
 
