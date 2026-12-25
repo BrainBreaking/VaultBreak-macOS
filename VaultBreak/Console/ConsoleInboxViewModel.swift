@@ -36,6 +36,7 @@ final class ConsoleInboxViewModel: ObservableObject {
     }
 
     func importHandoff(id: String) async -> Bool {
+        guard isImportingID == nil else { return false }
         guard let client = clientFactory() else {
             actionError = "Not signed in"
             return false
@@ -62,6 +63,7 @@ final class ConsoleInboxViewModel: ObservableObject {
     }
 
     func importHandoffByToken(_ token: String) async -> Bool {
+        guard isImportingID == nil else { return false }
         guard let client = clientFactory() else {
             actionError = "Not signed in"
             return false

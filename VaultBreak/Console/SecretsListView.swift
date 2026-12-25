@@ -58,7 +58,12 @@ struct SecretsListView: View {
             Text("Unlock the vault to manage secrets")
                 .font(.headline)
             if lockState.isUnlocking {
-                ProgressView()
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Unlocking…")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Unlocking vault")
             } else {
                 Button("Unlock") {
                     Task { await lockState.unlock() }
@@ -125,14 +130,31 @@ struct SecretsListView: View {
                             Button {
                                 Task { await viewModel.copySecret(id: secret.id) }
                             } label: {
-                                Label(
-                                    viewModel.copiedSecretID == secret.id ? "Copied" : "Copy",
-                                    systemImage: viewModel.copiedSecretID == secret.id
-                                        ? "checkmark.circle.fill"
-                                        : "doc.on.doc"
-                                )
+                                if viewModel.copyingSecretID == secret.id {
+                                    HStack(spacing: 6) {
+                                        ProgressView()
+                                            .controlSize(.small)
+                                        Text("Copying…")
+                                    }
+                                } else {
+                                    Label(
+                                        viewModel.copiedSecretID == secret.id ? "Copied" : "Copy",
+                                        systemImage: viewModel.copiedSecretID == secret.id
+                                            ? "checkmark.circle.fill"
+                                            : "doc.on.doc"
+                                    )
+                                }
                             }
-                            .disabled(viewModel.isSaving || viewModel.isLoading)
+                            .disabled(
+                                viewModel.isSaving
+                                    || viewModel.isLoading
+                                    || viewModel.copyingSecretID == secret.id
+                            )
+                            .accessibilityLabel(
+                                viewModel.copyingSecretID == secret.id
+                                    ? "Copying…"
+                                    : (viewModel.copiedSecretID == secret.id ? "Copied" : "Copy")
+                            )
                             Button("Edit") {
                                 secretToEdit = secret
                             }
@@ -170,7 +192,7 @@ private struct CreateSecretSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel") { isPresented = false }
-                Button("Create") {
+                Button {
                     Task {
                         let ok = await viewModel.createSecret(
                             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -182,6 +204,16 @@ private struct CreateSecretSheet: View {
                             value = ""
                         }
                     }
+                } label: {
+                    if viewModel.isSaving {
+                        HStack(spacing: 6) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("Saving…")
+                        }
+                    } else {
+                        Text("Create")
+                    }
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(
@@ -189,6 +221,7 @@ private struct CreateSecretSheet: View {
                         || value.isEmpty
                         || viewModel.isSaving
                 )
+                .accessibilityLabel(viewModel.isSaving ? "Saving…" : "Create")
             }
         }
         .padding()
@@ -214,14 +247,25 @@ private struct EditSecretSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel", action: onDismiss)
-                Button("Save") {
+                Button {
                     Task {
                         let ok = await viewModel.updateSecret(id: secret.id, value: value)
                         if ok { onDismiss() }
                     }
+                } label: {
+                    if viewModel.isSaving {
+                        HStack(spacing: 6) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("Saving…")
+                        }
+                    } else {
+                        Text("Save")
+                    }
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(value.isEmpty || viewModel.isSaving)
+                .accessibilityLabel(viewModel.isSaving ? "Saving…" : "Save")
             }
         }
         .padding()

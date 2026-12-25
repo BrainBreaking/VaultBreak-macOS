@@ -32,6 +32,7 @@ final class InboxViewModel: ObservableObject {
     }
 
     func importHandoff(id: String) async -> Bool {
+        guard isImportingID == nil else { return false }
         isImportingID = id
         actionError = nil
         defer { isImportingID = nil }
@@ -55,6 +56,7 @@ final class InboxViewModel: ObservableObject {
     }
 
     func importHandoffByToken(_ token: String) async -> Bool {
+        guard isImportingID == nil else { return false }
         isImportingID = "token:\(token)"
         actionError = nil
         defer { isImportingID = nil }

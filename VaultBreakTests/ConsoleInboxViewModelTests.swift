@@ -128,6 +128,66 @@ final class ConsoleInboxViewModelTests: XCTestCase {
         XCTAssertEqual(client.lastRetrieveToken, "ul-token-1")
     }
 
+    func testLoadingAndImportingFlagsSetThenClear() async {
+        let client = GatedInboxClient()
+        client.listResult = .success([sampleInboxHandoff()])
+        let viewModel = ConsoleInboxViewModel(clientFactory: { client })
+
+        let load = Task { await viewModel.loadInbox() }
+        await client.waitUntilListStarted()
+        XCTAssertTrue(viewModel.isLoading)
+        client.releaseList()
+        await load.value
+        XCTAssertFalse(viewModel.isLoading)
+
+        let date = ISO8601DateFormatter().date(from: "2026-03-01T12:00:00Z")!
+        client.importResult = .success(
+            SecretMetadata(
+                id: "sec-imported",
+                name: "API key",
+                labels: nil,
+                createdAt: date,
+                updatedAt: date
+            )
+        )
+        let importing = Task { _ = await viewModel.importHandoff(id: "ho-in-1") }
+        await client.waitUntilImportStarted()
+        XCTAssertEqual(viewModel.isImportingID, "ho-in-1")
+        client.releaseImport()
+        _ = await importing.value
+        XCTAssertNil(viewModel.isImportingID)
+        XCTAssertFalse(viewModel.isLoading)
+    }
+
+    func testImportSetsAndClearsFlagAndIgnoresDoubleSubmit() async {
+        let client = GatedInboxClient()
+        let date = ISO8601DateFormatter().date(from: "2026-03-01T12:00:00Z")!
+        client.importResult = .success(
+            SecretMetadata(
+                id: "sec-imported",
+                name: "API key",
+                labels: nil,
+                createdAt: date,
+                updatedAt: date
+            )
+        )
+        let viewModel = ConsoleInboxViewModel(clientFactory: { client })
+        let first = Task { await viewModel.importHandoff(id: "ho-in-1") }
+        await client.waitUntilImportStarted()
+        XCTAssertEqual(viewModel.isImportingID, "ho-in-1")
+
+        let ignored = await viewModel.importHandoff(id: "ho-in-2")
+        XCTAssertFalse(ignored)
+        XCTAssertEqual(client.importCallCount, 1)
+
+        client.releaseImport()
+        await client.waitUntilListStarted()
+        client.releaseList()
+        let ok = await first.value
+        XCTAssertTrue(ok)
+        XCTAssertNil(viewModel.isImportingID)
+    }
+
     func testHandoffLookupByID() async {
         let client = MockInboxClient()
         client.listResult = .success([sampleInboxHandoff(id: "ho-99")])
@@ -135,5 +195,78 @@ final class ConsoleInboxViewModelTests: XCTestCase {
         await viewModel.loadInbox()
         XCTAssertEqual(viewModel.handoff(id: "ho-99")?.title, "Shared API key")
         XCTAssertNil(viewModel.handoff(id: "missing"))
+    }
+}
+
+@MainActor
+private final class GatedInboxClient: InboxAPIClient, @unchecked Sendable {
+    var listResult: Result<[InboxHandoff], Error> = .success([])
+    var importResult: Result<SecretMetadata, Error> = .failure(APIClientError.invalidHandoffID)
+    private(set) var importCallCount = 0
+    private var listGate: CheckedContinuation<Void, Never>?
+    private var importGate: CheckedContinuation<Void, Never>?
+    private var listStartWaiter: CheckedContinuation<Void, Never>?
+    private var importStartWaiter: CheckedContinuation<Void, Never>?
+
+    private var listSuspensionsRemaining = 1
+    private var importSuspensionsRemaining = 1
+
+    func listInboxHandoffs() async throws -> [InboxHandoff] {
+        if listSuspensionsRemaining > 0 {
+            listSuspensionsRemaining -= 1
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                listGate = continuation
+                listStartWaiter?.resume()
+                listStartWaiter = nil
+            }
+        }
+        return try listResult.get()
+    }
+
+    func importInboxHandoff(id: String) async throws -> SecretMetadata {
+        importCallCount += 1
+        if importSuspensionsRemaining > 0 {
+            importSuspensionsRemaining -= 1
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                importGate = continuation
+                importStartWaiter?.resume()
+                importStartWaiter = nil
+            }
+        }
+        return try importResult.get()
+    }
+
+    func importInboxHandoffByToken(retrieveToken: String, name: String?) async throws -> SecretMetadata {
+        throw APIClientError.invalidHandoffID
+    }
+
+    func waitUntilListStarted() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            if listGate != nil {
+                continuation.resume()
+            } else {
+                listStartWaiter = continuation
+            }
+        }
+    }
+
+    func releaseList() {
+        listGate?.resume()
+        listGate = nil
+    }
+
+    func waitUntilImportStarted() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            if importGate != nil {
+                continuation.resume()
+            } else {
+                importStartWaiter = continuation
+            }
+        }
+    }
+
+    func releaseImport() {
+        importGate?.resume()
+        importGate = nil
     }
 }
