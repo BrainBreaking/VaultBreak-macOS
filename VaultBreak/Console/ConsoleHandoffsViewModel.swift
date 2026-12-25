@@ -9,6 +9,7 @@ final class ConsoleHandoffsViewModel: ObservableObject {
     @Published var actionError: String?
     @Published var createError: String?
     @Published private(set) var isCreating = false
+    @Published private(set) var revokingIDs: Set<String> = []
     @Published private(set) var lastCreatedRetrieveURL: URL?
     @Published private(set) var lastCreatedEmailNote: String?
     @Published private(set) var lastCreatedDeliveryBadge: String?
@@ -175,10 +176,13 @@ final class ConsoleHandoffsViewModel: ObservableObject {
     }
 
     func revokeHandoff(id: String) async {
+        guard !revokingIDs.contains(id) else { return }
         guard let client = clientFactory() else {
             actionError = "Not signed in"
             return
         }
+        revokingIDs.insert(id)
+        defer { revokingIDs.remove(id) }
         actionError = nil
         do {
             _ = try await client.revokeHandoff(id: id)

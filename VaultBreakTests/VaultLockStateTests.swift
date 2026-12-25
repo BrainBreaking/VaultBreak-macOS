@@ -35,6 +35,31 @@ final class VaultLockStateTests: XCTestCase {
         XCTAssertNil(lock.unlockError)
     }
 
+    func testUnlockSetsIsUnlockingThenClears() async {
+        let auth = GatedLocalAuthentication()
+        let lock = VaultLockState(authenticator: auth)
+        let task = Task { await lock.unlock() }
+        await auth.waitUntilStarted()
+        XCTAssertTrue(lock.isUnlocking)
+        XCTAssertTrue(lock.isLocked)
+        auth.release(success: true)
+        await task.value
+        XCTAssertFalse(lock.isUnlocking)
+        XCTAssertFalse(lock.isLocked)
+    }
+
+    func testUnlockIsNoOpWhenAlreadyUnlocked() async {
+        let auth = MockLocalAuthentication()
+        let lock = VaultLockState(authenticator: auth)
+        await lock.unlock()
+        XCTAssertFalse(lock.isLocked)
+        auth.evaluateResult = .failure(NSError(domain: "test", code: 1))
+        await lock.unlock()
+        XCTAssertFalse(lock.isLocked)
+        XCTAssertNil(lock.unlockError)
+        XCTAssertFalse(lock.isUnlocking)
+    }
+
     func testUnlockSuccessClearsLocked() async {
         let auth = MockLocalAuthentication()
         auth.evaluateResult = .success(true)
@@ -99,6 +124,52 @@ final class VaultLockStateTests: XCTestCase {
         XCTAssertTrue(lock.isLocked)
         XCTAssertTrue(session.isSignedIn)
         XCTAssertEqual(mock.deleteCallCount, 0)
+    }
+}
+
+private final class GatedLocalAuthentication: LocalAuthenticationEvaluating, @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Bool, Error>?
+    private var startWaiter: CheckedContinuation<Void, Never>?
+    private var started = false
+
+    func canEvaluateDeviceOwnerAuthentication() -> Bool { true }
+
+    func evaluateDeviceOwnerAuthentication(reason: String) async throws -> Bool {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
+            lock.lock()
+            self.continuation = continuation
+            started = true
+            let waiter = startWaiter
+            startWaiter = nil
+            lock.unlock()
+            waiter?.resume()
+        }
+    }
+
+    func waitUntilStarted() async {
+        lock.lock()
+        let ready = started
+        lock.unlock()
+        if ready { return }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            lock.lock()
+            if started {
+                lock.unlock()
+                continuation.resume()
+            } else {
+                startWaiter = continuation
+                lock.unlock()
+            }
+        }
+    }
+
+    func release(success: Bool) {
+        lock.lock()
+        let continuation = continuation
+        self.continuation = nil
+        lock.unlock()
+        continuation?.resume(returning: success)
     }
 }
 

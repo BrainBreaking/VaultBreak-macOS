@@ -8,6 +8,7 @@ final class SecretsViewModel: ObservableObject {
     @Published private(set) var loadError: String?
     @Published private(set) var actionError: String?
     @Published private(set) var copiedSecretID: String?
+    @Published private(set) var copyingSecretID: String? = nil
     @Published var createError: String?
     @Published private(set) var isCreating = false
 
@@ -70,11 +71,15 @@ final class SecretsViewModel: ObservableObject {
         loadError = nil
         actionError = nil
         copiedSecretID = nil
+        copyingSecretID = nil
     }
 
     func copySecret(id: String) async {
+        guard copyingSecretID == nil else { return }
         actionError = nil
         copiedIndicatorTask?.cancel()
+        copyingSecretID = id
+        defer { copyingSecretID = nil }
         do {
             let client = try secretsFactory()
             let secret = try await client.getSecret(id: id)

@@ -115,10 +115,21 @@ struct InboxListView: View {
                 .foregroundStyle(BrainBreakingTheme.sand)
             Text("Unlock with Face ID to view inbox.")
                 .foregroundStyle(BrainBreakingTheme.muted)
-            Button("Unlock") {
+            Button {
                 Task { await lockState.unlock() }
+            } label: {
+                if lockState.isUnlocking {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("Unlocking…")
+                    }
+                } else {
+                    Text("Unlock")
+                }
             }
             .buttonStyle(AccentButtonStyle())
+            .disabled(lockState.isUnlocking)
+            .accessibilityLabel(lockState.isUnlocking ? "Unlocking vault" : "Unlock")
         }
     }
 
@@ -163,11 +174,23 @@ struct InboxListView: View {
                             }
                             Spacer()
                             if viewModel.canImport(handoff) {
-                                Button("Import") {
+                                Button {
                                     Task { _ = await viewModel.importHandoff(id: handoff.id) }
+                                } label: {
+                                    if viewModel.isImportingID == handoff.id {
+                                        HStack(spacing: 6) {
+                                            ProgressView()
+                                            Text("Importing…")
+                                        }
+                                    } else {
+                                        Text("Import")
+                                    }
                                 }
                                 .tint(BrainBreakingTheme.accent)
                                 .disabled(viewModel.isImportingID == handoff.id)
+                                .accessibilityLabel(
+                                    viewModel.isImportingID == handoff.id ? "Importing…" : "Import"
+                                )
                             } else if handoff.importedAt != nil || handoff.status == "imported" {
                                 Text("Imported")
                                     .font(.caption)

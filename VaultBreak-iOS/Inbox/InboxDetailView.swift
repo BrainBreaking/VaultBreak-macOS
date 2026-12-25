@@ -77,10 +77,20 @@ struct InboxDetailView: View {
             }
 
             if showsImportButton {
-                Button(importButtonTitle, action: importTapped)
+                Button(action: importTapped) {
+                    if isImportInProgress {
+                        HStack(spacing: 6) {
+                            ProgressView()
+                            Text("Importing…")
+                        }
+                    } else {
+                        Text("Import")
+                    }
+                }
                     .buttonStyle(AccentButtonStyle())
                     .disabled(isImportInProgress)
                     .accessibilityIdentifier("inbox.detail.import")
+                    .accessibilityLabel(importButtonTitle)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

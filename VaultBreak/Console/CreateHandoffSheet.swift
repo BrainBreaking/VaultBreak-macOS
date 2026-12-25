@@ -218,6 +218,7 @@ struct CreateHandoffSheet: View {
         HStack {
             Spacer()
             Button {
+                guard !viewModel.isCreating else { return }
                 isPresented = false
                 viewModel.createError = nil
             } label: {
@@ -227,20 +228,32 @@ struct CreateHandoffSheet: View {
             .buttonStyle(.bordered)
             .controlSize(.large)
             .tint(BrainBreakingTheme.muted)
+            .disabled(viewModel.isCreating)
             .keyboardShortcut(.cancelAction)
 
             Button {
                 Task { await submit() }
             } label: {
-                Label("Create", systemImage: "paperplane.fill")
-                    .font(.subheadline.weight(.semibold))
+                if viewModel.isCreating {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text("Creating…")
+                            .font(.subheadline.weight(.semibold))
+                    }
                     .frame(minWidth: 96)
+                } else {
+                    Label("Create", systemImage: "paperplane.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minWidth: 96)
+                }
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .tint(BrainBreakingTheme.accent)
             .keyboardShortcut(.defaultAction)
             .disabled(!canCreate)
+            .accessibilityLabel(viewModel.isCreating ? "Creating…" : "Create")
         }
     }
 

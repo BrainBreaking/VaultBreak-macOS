@@ -424,6 +424,54 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         XCTAssertEqual(client.createCallCount, 0)
     }
 
+    func testRevokeSetsRevokingIDAndClearsOnSuccess() async {
+        let client = GatedRevokeHandoffsClient()
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let task = Task { await viewModel.revokeHandoff(id: "ho-1") }
+        await client.waitUntilStarted("ho-1")
+
+        XCTAssertTrue(viewModel.revokingIDs.contains("ho-1"))
+        await viewModel.revokeHandoff(id: "ho-1")
+        XCTAssertEqual(client.revokeCallCount, 1)
+
+        client.release("ho-1")
+        await task.value
+        XCTAssertFalse(viewModel.revokingIDs.contains("ho-1"))
+        XCTAssertNil(viewModel.actionError)
+    }
+
+    func testOtherHandoffCanRevokeWhileOneIsInFlight() async {
+        let client = GatedRevokeHandoffsClient()
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let first = Task { await viewModel.revokeHandoff(id: "ho-1") }
+        await client.waitUntilStarted("ho-1")
+        let second = Task { await viewModel.revokeHandoff(id: "ho-2") }
+        await client.waitUntilStarted("ho-2")
+
+        XCTAssertEqual(viewModel.revokingIDs, ["ho-1", "ho-2"])
+        XCTAssertEqual(client.revokeCallCount, 2)
+
+        client.release("ho-1")
+        client.release("ho-2")
+        await first.value
+        await second.value
+        XCTAssertTrue(viewModel.revokingIDs.isEmpty)
+    }
+
+    func testRevokeFailureClearsFlagAndKeepsRevokeFailed() async {
+        let client = GatedRevokeHandoffsClient()
+        client.revokeError = APIClientError.invalidHandoffID
+        let viewModel = ConsoleHandoffsViewModel(clientFactory: { client })
+        let task = Task { await viewModel.revokeHandoff(id: "ho-1") }
+        await client.waitUntilStarted("ho-1")
+        XCTAssertTrue(viewModel.revokingIDs.contains("ho-1"))
+
+        client.release("ho-1")
+        await task.value
+        XCTAssertTrue(viewModel.revokingIDs.isEmpty)
+        XCTAssertEqual(viewModel.actionError, "Revoke failed")
+    }
+
     private func preparedCreateClient() -> CreateMockHandoffsClient {
         let client = CreateMockHandoffsClient()
         client.createResult = .success(
@@ -435,5 +483,54 @@ final class ConsoleHandoffsViewModelTests: XCTestCase {
         )
         client.listResult = .success([sampleHandoff()])
         return client
+    }
+}
+
+@MainActor
+private final class GatedRevokeHandoffsClient: HandoffsAPIClient, @unchecked Sendable {
+    private(set) var revokeCallCount = 0
+    var revokeError: Error?
+    private var gates: [String: CheckedContinuation<Void, Never>] = [:]
+    private var startWaiters: [String: CheckedContinuation<Void, Never>] = [:]
+
+    func listHandoffs() async throws -> [Handoff] { [] }
+
+    func revokeHandoff(id: String) async throws -> Handoff {
+        revokeCallCount += 1
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            gates[id] = continuation
+            startWaiters.removeValue(forKey: id)?.resume()
+        }
+        if let revokeError { throw revokeError }
+        return sampleHandoff(id: id, status: "revoked")
+    }
+
+    func waitUntilStarted(_ id: String) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            if gates[id] != nil {
+                continuation.resume()
+            } else {
+                startWaiters[id] = continuation
+            }
+        }
+    }
+
+    func release(_ id: String) {
+        gates.removeValue(forKey: id)?.resume()
+    }
+
+    func createHandoff(
+        title: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        secret: String?,
+        entries: [[String: String]]?,
+        expiresAt: Date?,
+        oneTime: Bool,
+        recipientEmail: String?,
+        message: String?,
+        attachment: HandoffAttachment?
+    ) async throws -> CreateHandoffResult {
+        throw APIClientError.invalidHandoffID
     }
 }
