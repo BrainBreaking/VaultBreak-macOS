@@ -54,7 +54,11 @@ public struct VaultLockSwitch: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(lockState.isLocked ? "Vault locked" : "Vault unlocked")
+        .accessibilityLabel(
+            lockState.isUnlocking
+                ? "Unlocking vault"
+                : (lockState.isLocked ? "Vault locked" : "Vault unlocked")
+        )
         .accessibilityHint("Toggle to lock or unlock the vault")
     }
 }

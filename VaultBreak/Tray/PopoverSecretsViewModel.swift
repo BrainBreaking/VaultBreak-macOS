@@ -8,6 +8,7 @@ final class PopoverSecretsViewModel: ObservableObject {
     @Published private(set) var loadError: String?
     @Published private(set) var copyError: String?
     @Published private(set) var copiedSecretID: String?
+    @Published private(set) var copyingSecretID: String? = nil
 
     private let clientFactory: () throws -> any SecretsAPIClient
     private let clipboard: ClipboardClearService
@@ -56,12 +57,16 @@ final class PopoverSecretsViewModel: ObservableObject {
         loadError = nil
         copyError = nil
         copiedSecretID = nil
+        copyingSecretID = nil
         isLoading = false
     }
 
     func copySecret(id: String) async {
+        guard copyingSecretID == nil else { return }
         copyError = nil
         copiedIndicatorTask?.cancel()
+        copyingSecretID = id
+        defer { copyingSecretID = nil }
 
         do {
             let client = try clientFactory()

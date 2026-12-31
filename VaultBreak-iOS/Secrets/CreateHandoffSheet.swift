@@ -202,22 +202,30 @@ struct CreateHandoffSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") {
+                        guard !viewModel.isCreatingHandoff else { return }
                         viewModel.acknowledgeHandoff()
                         dismiss()
                     }
+                    .disabled(viewModel.isCreatingHandoff)
                     .foregroundStyle(BrainBreakingTheme.sand)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if viewModel.isCreatingHandoff {
-                        ProgressView()
-                            .tint(BrainBreakingTheme.accent)
-                    } else {
-                        Button("Create") {
-                            Task { await submit() }
+                    Button {
+                        Task { await submit() }
+                    } label: {
+                        if viewModel.isCreatingHandoff {
+                            HStack(spacing: 6) {
+                                ProgressView()
+                                    .tint(BrainBreakingTheme.accent)
+                                Text("Creating…")
+                            }
+                        } else {
+                            Text("Create")
                         }
-                        .disabled(!canCreate)
-                        .foregroundStyle(canCreate ? BrainBreakingTheme.accent : BrainBreakingTheme.muted)
                     }
+                    .disabled(!canCreate)
+                    .foregroundStyle(canCreate ? BrainBreakingTheme.accent : BrainBreakingTheme.muted)
+                    .accessibilityLabel(viewModel.isCreatingHandoff ? "Creating…" : "Create")
                 }
             }
             .fileImporter(
@@ -233,6 +241,7 @@ struct CreateHandoffSheet: View {
                     clearAttachment(errorText: "Couldn’t read that file.")
                 }
             }
+            .interactiveDismissDisabled(viewModel.isCreatingHandoff)
             .onAppear {
                 if let secret {
                     mode = .secret

@@ -73,11 +73,25 @@ struct AccountView: View {
                             confirmSignOut = true
                         }
 
-                        Button("Delete account…", role: .destructive) {
+                        Button(role: .destructive) {
                             startAccountDeletion()
+                        } label: {
+                            if deleteAccount.state == .authorizing || deleteAccount.state == .presenting {
+                                HStack(spacing: 8) {
+                                    ProgressView()
+                                    Text("Deleting…")
+                                }
+                            } else {
+                                Text("Delete account…")
+                            }
                         }
                         .disabled(
                             deleteAccount.state == .authorizing || deleteAccount.state == .presenting
+                        )
+                        .accessibilityLabel(
+                            deleteAccount.state == .authorizing || deleteAccount.state == .presenting
+                                ? "Deleting…"
+                                : "Delete account…"
                         )
 
                         if case .failed(let message) = deleteAccount.state {

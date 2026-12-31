@@ -122,6 +122,29 @@ final class HandoffAttentionTests: XCTestCase {
         XCTAssertTrue(model.pendingHandoffs.isEmpty)
         XCTAssertEqual(scheduler.cancelCount, 1)
     }
+
+    func testRevokeSetsPerIDBusyAndClearsOnFailure() async {
+        let client = GatedAttentionHandoffsClient()
+        client.revokeError = APIClientError.invalidHandoffID
+        let model = HandoffAttentionModel(clientFactory: { client })
+        let first = Task { await model.revokeHandoff(id: "ho-1") }
+        await client.waitUntilStarted("ho-1")
+        XCTAssertTrue(model.revokingIDs.contains("ho-1"))
+
+        await model.revokeHandoff(id: "ho-1")
+        XCTAssertEqual(client.revokeCallCount, 1)
+
+        let second = Task { await model.revokeHandoff(id: "ho-2") }
+        await client.waitUntilStarted("ho-2")
+        XCTAssertEqual(model.revokingIDs, ["ho-1", "ho-2"])
+
+        client.release("ho-1")
+        client.release("ho-2")
+        await first.value
+        await second.value
+        XCTAssertTrue(model.revokingIDs.isEmpty)
+        XCTAssertEqual(model.lastError, "Revoke failed")
+    }
 }
 
 @MainActor
@@ -139,6 +162,55 @@ private final class MockHandoffsAPIClient: HandoffsAPIClient, @unchecked Sendabl
 
     func revokeHandoff(id: String) async throws -> Handoff {
         try revokeResult.get()
+    }
+
+    func createHandoff(
+        title: String,
+        source: HandoffCreateSource,
+        secretID: String?,
+        secret: String?,
+        entries: [[String: String]]?,
+        expiresAt: Date?,
+        oneTime: Bool,
+        recipientEmail: String?,
+        message: String?,
+        attachment: HandoffAttachment?
+    ) async throws -> CreateHandoffResult {
+        throw APIClientError.invalidHandoffID
+    }
+}
+
+@MainActor
+private final class GatedAttentionHandoffsClient: HandoffsAPIClient, @unchecked Sendable {
+    private(set) var revokeCallCount = 0
+    var revokeError: Error?
+    private var gates: [String: CheckedContinuation<Void, Never>] = [:]
+    private var startWaiters: [String: CheckedContinuation<Void, Never>] = [:]
+
+    func listHandoffs() async throws -> [Handoff] { [] }
+
+    func revokeHandoff(id: String) async throws -> Handoff {
+        revokeCallCount += 1
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            gates[id] = continuation
+            startWaiters.removeValue(forKey: id)?.resume()
+        }
+        if let revokeError { throw revokeError }
+        return sampleHandoff(id: id, status: "revoked")
+    }
+
+    func waitUntilStarted(_ id: String) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            if gates[id] != nil {
+                continuation.resume()
+            } else {
+                startWaiters[id] = continuation
+            }
+        }
+    }
+
+    func release(_ id: String) {
+        gates.removeValue(forKey: id)?.resume()
     }
 
     func createHandoff(

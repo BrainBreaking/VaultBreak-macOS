@@ -172,4 +172,89 @@ final class PopoverSecretsViewModelTests: XCTestCase {
         XCTAssertTrue(vm.searchText.isEmpty)
         XCTAssertNil(vm.loadError)
     }
+
+    func testCopySetsCopyingIDAndClearsOnSuccess() async {
+        let meta = metadata(name: "Key", id: "secret-1")
+        let client = GatedPopoverSecretsClient(value: SecretWithValue(metadata: meta, value: "hunter2"))
+        let vm = PopoverSecretsViewModel(
+            clientFactory: { client },
+            clipboard: ClipboardClearService(pasteboard: MockPasteboard(), scheduler: MockClipboardScheduler())
+        )
+        let task = Task { await vm.copySecret(id: "secret-1") }
+        await client.waitUntilStarted()
+        XCTAssertEqual(vm.copyingSecretID, "secret-1")
+        await vm.copySecret(id: "secret-2")
+        XCTAssertEqual(client.getCount, 1)
+        client.release()
+        await task.value
+        XCTAssertNil(vm.copyingSecretID)
+        XCTAssertEqual(vm.copiedSecretID, "secret-1")
+    }
+
+    func testCopyFailureClearsCopyingID() async {
+        let client = GatedPopoverSecretsClient(error: APIClientError.decodingFailed)
+        let vm = PopoverSecretsViewModel(
+            clientFactory: { client },
+            clipboard: ClipboardClearService(pasteboard: MockPasteboard(), scheduler: MockClipboardScheduler())
+        )
+        let task = Task { await vm.copySecret(id: "secret-1") }
+        await client.waitUntilStarted()
+        XCTAssertEqual(vm.copyingSecretID, "secret-1")
+        client.release()
+        await task.value
+        XCTAssertNil(vm.copyingSecretID)
+        XCTAssertEqual(vm.copyError, "Copy failed")
+    }
+}
+
+@MainActor
+private final class GatedPopoverSecretsClient: SecretsAPIClient, @unchecked Sendable {
+    var value: SecretWithValue?
+    var error: Error?
+    private(set) var getCount = 0
+    private var gate: CheckedContinuation<Void, Never>?
+    private var startWaiter: CheckedContinuation<Void, Never>?
+
+    init(value: SecretWithValue? = nil, error: Error? = nil) {
+        self.value = value
+        self.error = error
+    }
+
+    func listSecrets() async throws -> [SecretMetadata] { [] }
+
+    func getSecret(id: String) async throws -> SecretWithValue {
+        getCount += 1
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            gate = continuation
+            startWaiter?.resume()
+            startWaiter = nil
+        }
+        if let error { throw error }
+        return value!
+    }
+
+    func waitUntilStarted() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            if gate != nil {
+                continuation.resume()
+            } else {
+                startWaiter = continuation
+            }
+        }
+    }
+
+    func release() {
+        gate?.resume()
+        gate = nil
+    }
+
+    func createSecret(name: String, value: String) async throws -> SecretMetadata {
+        throw APIClientError.decodingFailed
+    }
+
+    func updateSecret(id: String, value: String) async throws -> SecretMetadata {
+        throw APIClientError.decodingFailed
+    }
+
+    func deleteSecret(id: String) async throws {}
 }

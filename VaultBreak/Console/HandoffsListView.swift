@@ -46,7 +46,12 @@ struct HandoffsListView: View {
             Text("Unlock the vault to view handoffs")
                 .font(.headline)
             if lockState.isUnlocking {
-                ProgressView()
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Unlocking…")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Unlocking vault")
             } else {
                 Button("Unlock") {
                     Task { await lockState.unlock() }
@@ -152,9 +157,23 @@ struct HandoffsListView: View {
                         }
                         Spacer(minLength: 4)
                         if viewModel.isPending(handoff) {
-                            Button("Revoke") {
+                            Button {
                                 Task { await viewModel.revokeHandoff(id: handoff.id) }
+                            } label: {
+                                if viewModel.revokingIDs.contains(handoff.id) {
+                                    HStack(spacing: 6) {
+                                        ProgressView()
+                                            .controlSize(.small)
+                                        Text("Revoking…")
+                                    }
+                                } else {
+                                    Text("Revoke")
+                                }
                             }
+                            .disabled(viewModel.revokingIDs.contains(handoff.id))
+                            .accessibilityLabel(
+                                viewModel.revokingIDs.contains(handoff.id) ? "Revoking…" : "Revoke"
+                            )
                         }
                     }
                     .padding(.vertical, 2)

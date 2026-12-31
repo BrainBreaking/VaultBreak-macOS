@@ -53,6 +53,11 @@ struct MenuBarContentView: View {
                             .accessibilityLabel(signedInDescription)
                     }
                     Spacer(minLength: 8)
+                    if deleteAccount.state == .authorizing || deleteAccount.state == .presenting {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityLabel("Deleting…")
+                    }
                     Menu {
                         Button("Manage Account…") {
                             NSWorkspace.shared.open(VaultBreakWeb.overviewURL)
@@ -61,7 +66,12 @@ struct MenuBarContentView: View {
                             confirmAndLogOut()
                         }
                         Divider()
-                        Button("Delete Account…", role: .destructive) {
+                        Button(
+                            deleteAccount.state == .authorizing || deleteAccount.state == .presenting
+                                ? "Deleting…"
+                                : "Delete Account…",
+                            role: .destructive
+                        ) {
                             startAccountDeletion()
                         }
                         .disabled(
@@ -95,7 +105,8 @@ struct MenuBarContentView: View {
                         createSheetInitialMode = .secret
                         createSheetInitialSecretID = secretID
                         showingCreateHandoff = true
-                    }
+                    },
+                    isCreating: handoffsCreateViewModel.isCreating
                 )
                 if case .failed(let message) = deleteAccount.state {
                     Text(message)
@@ -125,9 +136,15 @@ struct MenuBarContentView: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(BrainBreakingTheme.sand)
                     case .starting:
-                        Text("Contacting VaultBreak…")
-                            .font(.subheadline)
-                            .foregroundStyle(BrainBreakingTheme.muted)
+                        HStack(spacing: 8) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("Contacting VaultBreak…")
+                                .font(.subheadline)
+                                .foregroundStyle(BrainBreakingTheme.muted)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("Contacting VaultBreak…")
                         Button("Cancel") { signIn.cancel() }
                             .buttonStyle(.plain)
                             .foregroundStyle(BrainBreakingTheme.muted)

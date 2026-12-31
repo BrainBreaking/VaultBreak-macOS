@@ -9,6 +9,7 @@ final class ConsoleSecretsViewModel: ObservableObject {
     @Published var actionError: String?
     @Published private(set) var copyError: String?
     @Published private(set) var copiedSecretID: String?
+    @Published private(set) var copyingSecretID: String? = nil
     @Published var isSaving = false
 
     private let clientFactory: () -> SecretsAPIClient?
@@ -115,6 +116,7 @@ final class ConsoleSecretsViewModel: ObservableObject {
     }
 
     func copySecret(id: String) async {
+        guard copyingSecretID == nil else { return }
         copyError = nil
         copiedIndicatorTask?.cancel()
 
@@ -122,6 +124,9 @@ final class ConsoleSecretsViewModel: ObservableObject {
             copyError = "Not signed in"
             return
         }
+
+        copyingSecretID = id
+        defer { copyingSecretID = nil }
 
         do {
             let secret = try await client.getSecret(id: id)

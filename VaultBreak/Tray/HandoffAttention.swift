@@ -43,6 +43,7 @@ final class HandoffAttentionModel: ObservableObject {
     @Published private(set) var pendingHandoffs: [Handoff] = []
     @Published private(set) var needsAttention: Bool = false
     @Published private(set) var lastError: String?
+    @Published private(set) var revokingIDs: Set<String> = []
 
     private let clientFactory: () throws -> any HandoffsAPIClient
     private let pollInterval: TimeInterval
@@ -92,6 +93,9 @@ final class HandoffAttentionModel: ObservableObject {
     }
 
     func revokeHandoff(id: String) async {
+        guard !revokingIDs.contains(id) else { return }
+        revokingIDs.insert(id)
+        defer { revokingIDs.remove(id) }
         do {
             let client = try clientFactory()
             _ = try await client.revokeHandoff(id: id)

@@ -7,6 +7,7 @@ struct PopoverView: View {
     let onOpenVault: () -> Void
     var onNewHandoff: (() -> Void)?
     var onCreateHandoffFromSecret: ((String) -> Void)?
+    var isCreating = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -48,6 +49,7 @@ struct PopoverView: View {
                     onNewHandoff?()
                 }
                 .font(.subheadline)
+                .disabled(isCreating)
             }
             if let error = handoffModel.lastError {
                 Text(error)
@@ -69,9 +71,23 @@ struct PopoverView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 4)
-                        Button("Revoke") {
+                        Button {
                             Task { await handoffModel.revokeHandoff(id: handoff.id) }
+                        } label: {
+                            if handoffModel.revokingIDs.contains(handoff.id) {
+                                HStack(spacing: 6) {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                    Text("Revoking…")
+                                }
+                            } else {
+                                Text("Revoke")
+                            }
                         }
+                        .disabled(handoffModel.revokingIDs.contains(handoff.id))
+                        .accessibilityLabel(
+                            handoffModel.revokingIDs.contains(handoff.id) ? "Revoking…" : "Revoke"
+                        )
                     }
                 }
             }
@@ -158,14 +174,24 @@ struct PopoverView: View {
                 Button {
                     Task { await viewModel.copySecret(id: item.id) }
                 } label: {
-                    Label(
-                        viewModel.copiedSecretID == item.id ? "Copied" : "Copy",
-                        systemImage: viewModel.copiedSecretID == item.id
-                            ? "checkmark.circle.fill"
-                            : "doc.on.doc"
-                    )
-                    .font(.caption.weight(.medium))
-                    .frame(minWidth: 58)
+                    if viewModel.copyingSecretID == item.id {
+                        HStack(spacing: 4) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("Copying…")
+                        }
+                        .font(.caption.weight(.medium))
+                        .frame(minWidth: 58)
+                    } else {
+                        Label(
+                            viewModel.copiedSecretID == item.id ? "Copied" : "Copy",
+                            systemImage: viewModel.copiedSecretID == item.id
+                                ? "checkmark.circle.fill"
+                                : "doc.on.doc"
+                        )
+                        .font(.caption.weight(.medium))
+                        .frame(minWidth: 58)
+                    }
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -174,11 +200,13 @@ struct PopoverView: View {
                         ? Color.green
                         : BrainBreakingTheme.sand
                 )
-                .disabled(viewModel.isLoading)
+                .disabled(viewModel.isLoading || viewModel.copyingSecretID == item.id)
                 .accessibilityLabel(
-                    viewModel.copiedSecretID == item.id
-                        ? "Secret copied"
-                        : "Copy \(item.name)"
+                    viewModel.copyingSecretID == item.id
+                        ? "Copying…"
+                        : (viewModel.copiedSecretID == item.id
+                            ? "Secret copied"
+                            : "Copy \(item.name)")
                 )
             }
             .contextMenu {

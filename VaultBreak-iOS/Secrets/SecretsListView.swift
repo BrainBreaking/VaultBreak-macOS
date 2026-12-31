@@ -85,11 +85,22 @@ struct SecretsListView: View {
                 .accessibilityIdentifier("secrets.locked")
             Text("Unlock with Face ID to view secrets.")
                 .foregroundStyle(BrainBreakingTheme.muted)
-            Button("Unlock") {
+            Button {
                 Task { await lockState.unlock() }
+            } label: {
+                if lockState.isUnlocking {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("Unlocking…")
+                    }
+                } else {
+                    Text("Unlock")
+                }
             }
             .buttonStyle(AccentButtonStyle())
+            .disabled(lockState.isUnlocking)
             .accessibilityIdentifier("secrets.unlock")
+            .accessibilityLabel(lockState.isUnlocking ? "Unlocking vault" : "Unlock")
         }
         .accessibilityElement(children: .contain)
     }
@@ -101,6 +112,11 @@ struct SecretsListView: View {
             }
             if let actionError = viewModel.actionError {
                 Text(actionError).foregroundStyle(BrainBreakingTheme.accent)
+            }
+            if viewModel.isLoading && viewModel.secrets.isEmpty {
+                ProgressView()
+                    .tint(BrainBreakingTheme.accent)
+                    .frame(maxWidth: .infinity)
             }
             ForEach(viewModel.filteredSecrets, id: \.id) { secret in
                 HStack {
@@ -121,19 +137,21 @@ struct SecretsListView: View {
                 }
                 .listRowBackground(BrainBreakingTheme.surface)
                 .swipeActions(edge: .trailing) {
-                    Button("Copy") {
+                    Button(viewModel.copyingSecretID == secret.id ? "Copying…" : "Copy") {
                         Task { await viewModel.copySecret(id: secret.id) }
                     }
                     .tint(BrainBreakingTheme.accent)
+                    .disabled(viewModel.copyingSecretID == secret.id)
                     Button("Handoff") {
                         handoffSecret = secret
                     }
                     .tint(.orange)
                 }
                 .contextMenu {
-                    Button("Copy") {
+                    Button(viewModel.copyingSecretID == secret.id ? "Copying…" : "Copy") {
                         Task { await viewModel.copySecret(id: secret.id) }
                     }
+                    .disabled(viewModel.copyingSecretID == secret.id)
                     Button("Handoff…") {
                         handoffSecret = secret
                     }
@@ -167,14 +185,24 @@ private struct CreateSecretSheet: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button {
                         Task {
                             if await viewModel.createSecret(name: name, value: value) {
                                 dismiss()
                             }
                         }
+                    } label: {
+                        if viewModel.isCreating {
+                            HStack(spacing: 6) {
+                                ProgressView()
+                                Text("Saving…")
+                            }
+                        } else {
+                            Text("Save")
+                        }
                     }
                     .disabled(viewModel.isCreating)
+                    .accessibilityLabel(viewModel.isCreating ? "Saving…" : "Save")
                 }
             }
         }

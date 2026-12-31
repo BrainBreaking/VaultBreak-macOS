@@ -103,7 +103,12 @@ struct InboxListView: View {
             Text("Unlock the vault to view inbox")
                 .font(.headline)
             if lockState.isUnlocking {
-                ProgressView()
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Unlocking…")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Unlocking vault")
             } else {
                 Button("Unlock") {
                     Task { await lockState.unlock() }
@@ -122,10 +127,21 @@ struct InboxListView: View {
                 Text("Inbox")
                     .font(.title2.bold())
                 Spacer()
-                Button("Refresh") {
+                Button {
                     Task { await viewModel.loadInbox() }
+                } label: {
+                    if viewModel.isLoading {
+                        HStack(spacing: 6) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("Refreshing…")
+                        }
+                    } else {
+                        Text("Refresh")
+                    }
                 }
                 .disabled(viewModel.isLoading)
+                .accessibilityLabel(viewModel.isLoading ? "Refreshing…" : "Refresh")
             }
 
             if let loadError = viewModel.loadError {
@@ -177,11 +193,24 @@ struct InboxListView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 4)
-                        if viewModel.canImport(handoff) {
-                            Button("Import") {
+                            if viewModel.canImport(handoff) {
+                            Button {
                                 Task { _ = await viewModel.importHandoff(id: handoff.id) }
+                            } label: {
+                                if viewModel.isImportingID == handoff.id {
+                                    HStack(spacing: 6) {
+                                        ProgressView()
+                                            .controlSize(.small)
+                                        Text("Importing…")
+                                    }
+                                } else {
+                                    Text("Import")
+                                }
                             }
-                            .disabled(viewModel.isImportingID == handoff.id)
+                            .disabled(viewModel.isImportingID != nil)
+                            .accessibilityLabel(
+                                viewModel.isImportingID == handoff.id ? "Importing…" : "Import"
+                            )
                         } else if handoff.importedAt != nil || handoff.status == "imported" {
                             Text("Imported")
                                 .font(.caption)
